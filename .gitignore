@@ -1,0 +1,51 @@
+.data
+.fleet
+
+# Dependencies (pnpm)
+node_modules/
+.pnpm-store/
+
+# Nuxt generated files and build output
+.nuxt/
+.output/
+.nitro/
+dist/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Logs
+logs/
+*.log
+pnpm-debug.log*
+
+# Test and coverage output
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+
+# Deployment platforms
+.netlify/
+.vercel/
+
+# Local caches and temporary files
+.cache/
+.temp/
+.tmp/
+.eslintcache
+.stylelintcache
+*.tsbuildinfo
+
+# WebStorm / JetBrains IDE
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+
+
