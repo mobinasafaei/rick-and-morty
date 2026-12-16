@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@font-face {
+    font-family: "Rubik";
+    src: url("/fonts/Rubik/Rubik-VariableFont_wght.ttf") format("truetype");
+    font-weight: 300 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+@theme {
+    --font-sans: "Rubik", system-ui, sans-serif;
+
+    --color-background: #2C2E30;
+    --color-background-end: #0E0E0E;
+    --color-surface: #404244;
+    --color-input: #3B3D3F;
+
+    --color-primary: #B2DF28;
+    --color-primary-foreground: #00333D;
+    --color-accent: #0AD7F1;
+    --color-muted: #989898;
+    --color-pagination: #989A9C;
+
+    --color-alive: #00FF80;
+    --color-dead: #FF1E00;
+
+    --color-card-tint: rgba(10, 215, 241, 0.04);
+    --color-hero-tint: rgba(10, 215, 241, 0.32);
+    --color-image-placeholder: rgba(153, 156, 159, 0.32);
+}
+
+body {
+    background-color: var(--color-background);
+    color: var(--color-white);
+}
+
+@utility page-container {
+    @apply mx-auto px-4 sm:px-6 lg:px-8 xl:px-12;
+    max-width: calc(1608px + 6rem);
+}
