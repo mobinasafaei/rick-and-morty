@@ -47,5 +47,7 @@ test-results/
 .DS_Store
 Thumbs.db
 
-
-
+# Local AI documentation
+/REQUIREMENTS.md
+/CODEX_CHANGELOG.md
+/skill.md
