@@ -1,0 +1,71 @@
+import { useApi } from '~/core/composables/useApi'
+import type { Character, CharacterDetails, CharacterQuery, CharactersResponse, Episode, Location } from '../character'
+import { getResourceId } from '../utils/getResourceId'
+
+function invalidResponse(): never {
+    throw createError({ statusCode: 502, statusMessage: 'Invalid character service response' })
+}
+
+function validCharacter(item: Character) {
+    return Number.isSafeInteger(item?.id) && item.id > 0 && typeof item.name === 'string'
+        && item.name.trim().length > 0 && typeof item.species === 'string'
+        && ['Alive', 'Dead', 'unknown'].includes(item.status)
+}
+
+export const useCharacters = () => {
+    const get = useApi()
+
+    async function fetchAllCharacters(query: CharacterQuery, signal: AbortSignal) {
+        const data = await get<CharactersResponse>('/character', signal, { ...query })
+        if (!Array.isArray(data?.results) || !data.results.every(validCharacter)
+            || !Number.isSafeInteger(data.info?.pages) || data.info.pages < (data.results.length ? 1 : 0)) {
+            invalidResponse()
+        }
+        return data
+    }
+
+    async function fetchEpisodes(urls: string[], signal: AbortSignal) {
+        if (!Array.isArray(urls)) invalidResponse()
+        if (!urls.length) return []
+
+        const ids = [...new Set(urls.map(url => getResourceId(url, 'episode') ?? invalidResponse()))]
+        const data = await get<Episode | Episode[]>(`/episode/${ids.join(',')}`, signal)
+        const items = Array.isArray(data) ? data : [data]
+        const byId = new Map(items.map(item => [item?.id, item]))
+        return ids.map(id => {
+            const episode = byId.get(id)
+            if (!episode || typeof episode.name !== 'string' || typeof episode.episode !== 'string'
+                || typeof episode.air_date !== 'string') invalidResponse()
+            return episode
+        })
+    }
+
+    async function fetchLocation(url: string, signal: AbortSignal) {
+        if (url === '') return null
+        const id = getResourceId(url, 'location') ?? invalidResponse()
+        const item = await get<Location>(`/location/${id}`, signal)
+        if (item?.id !== id || typeof item.name !== 'string'
+            || typeof item.type !== 'string' || typeof item.dimension !== 'string') invalidResponse()
+        return item
+    }
+
+    async function fetchCharacterDetails(id: number, signal: AbortSignal): Promise<CharacterDetails> {
+        const character = await get<Character>(`/character/${id}`, signal)
+        if (!validCharacter(character) || character.id !== id) invalidResponse()
+
+        const [episodes, location] = await Promise.allSettled([
+            fetchEpisodes(character.episode, signal),
+            fetchLocation(character.location?.url, signal),
+        ])
+        signal.throwIfAborted()
+        return {
+            character,
+            episodes: episodes.status === 'fulfilled' ? episodes.value : [],
+            location: location.status === 'fulfilled' ? location.value : null,
+            episodesFailed: episodes.status === 'rejected',
+            locationFailed: location.status === 'rejected',
+        }
+    }
+
+    return { fetchAllCharacters, fetchCharacterDetails }
+}
