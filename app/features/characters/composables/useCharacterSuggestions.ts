@@ -1,10 +1,10 @@
-import type { Character } from '../character'
+import type { CharacterSummary } from '../character'
 import { useCharacters } from './useCharacters'
 
 // Each dropdown instance owns one query and its paginated requests.
 export function useCharacterSuggestions(name: string) {
   const { fetchAllCharacters } = useCharacters()
-  const items = shallowRef<Character[]>([])
+  const items = shallowRef<CharacterSummary[]>([])
   const count = ref<number>()
   const pending = ref(false)
   const failed = ref(false)

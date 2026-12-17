@@ -20,9 +20,9 @@
 </template>
 
 <script setup lang="ts">
-import type { Character } from '../character'
+import type { CharacterSummary } from '../character'
 import CharacterPortrait from './CharacterPortrait.vue'
 import CharacterStatus from './CharacterStatus.vue'
 
-defineProps<{ character: Character }>()
+defineProps<{ character: CharacterSummary }>()
 </script>

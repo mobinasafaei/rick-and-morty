@@ -1,5 +1,5 @@
 import { useApi } from '~/core/composables/useApi'
-import type { Character, CharacterDetails, CharacterQuery, CharactersResponse, Episode, Location } from '../character'
+import type { Character, CharacterDetails, CharacterQuery, CharacterSummary, CharactersResponse, Episode, Location } from '../character'
 import { getResourceId } from '../utils/getResourceId'
 
 function invalidResponse(): never {
@@ -12,6 +12,10 @@ function validCharacter(item: Character) {
         && ['Alive', 'Dead', 'unknown'].includes(item.status)
 }
 
+function toSummary({ id, name, image, status, species }: Character): CharacterSummary {
+    return { id, name, image, status, species }
+}
+
 export const useCharacters = () => {
     const get = useApi()
 
@@ -21,7 +25,8 @@ export const useCharacters = () => {
             || !Number.isSafeInteger(data.info?.pages) || data.info.pages < (data.results.length ? 1 : 0)) {
             invalidResponse()
         }
-        return data
+        const { count, pages } = data.info
+        return { info: { count, pages }, results: data.results.map(toSummary) }
     }
 
     async function fetchEpisodes(urls: string[], signal: AbortSignal) {
@@ -36,7 +41,8 @@ export const useCharacters = () => {
             const episode = byId.get(id)
             if (!episode || typeof episode.name !== 'string' || typeof episode.episode !== 'string'
                 || typeof episode.air_date !== 'string') invalidResponse()
-            return episode
+            const { name, episode: code, air_date } = episode
+            return { id, name, episode: code, air_date }
         })
     }
 
@@ -46,7 +52,8 @@ export const useCharacters = () => {
         const item = await get<Location>(`/location/${id}`, signal)
         if (item?.id !== id || typeof item.name !== 'string'
             || typeof item.type !== 'string' || typeof item.dimension !== 'string') invalidResponse()
-        return item
+        const { name, type, dimension } = item
+        return { name, type, dimension }
     }
 
     async function fetchCharacterDetails(id: number, signal: AbortSignal): Promise<CharacterDetails> {
@@ -59,7 +66,8 @@ export const useCharacters = () => {
         ])
         signal.throwIfAborted()
         return {
-            character,
+            character: toSummary(character),
+            locationName: character.location?.name,
             episodes: episodes.status === 'fulfilled' ? episodes.value : [],
             location: location.status === 'fulfilled' ? location.value : null,
             episodesFailed: episodes.status === 'rejected',

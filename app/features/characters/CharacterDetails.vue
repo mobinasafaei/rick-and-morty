@@ -39,7 +39,7 @@
             :caption="details.location.dimension"
           />
         </div>
-        <p v-else>Last known location: {{ details.character.location?.name || 'Unknown' }}</p>
+        <p v-else>Last known location: {{ details.locationName || 'Unknown' }}</p>
         <p v-if="details.locationFailed" role="status">Residence details are unavailable.</p>
       </section>
       <button

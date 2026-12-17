@@ -42,10 +42,13 @@ export interface Location {
     created: string
 }
 
+export type CharacterSummary = Pick<Character, 'id' | 'name' | 'image' | 'status' | 'species'>
+
 export interface CharacterDetails {
-    character: Character
-    episodes: Episode[]
-    location: Location | null
+    character: CharacterSummary
+    locationName?: string
+    episodes: Pick<Episode, 'id' | 'name' | 'episode' | 'air_date'>[]
+    location: Pick<Location, 'name' | 'type' | 'dimension'> | null
     episodesFailed: boolean
     locationFailed: boolean
 }
