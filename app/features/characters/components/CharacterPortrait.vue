@@ -5,6 +5,7 @@
       ref="image"
       :src="src"
       :loading="lazy ? 'lazy' : 'eager'"
+      :decoding="lazy ? 'async' : undefined"
       alt=""
       class="size-full object-cover"
       @error="failed = true"
