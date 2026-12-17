@@ -25,13 +25,14 @@
       <button
         v-if="typeof item === 'number'"
         type="button"
+        class="items-start! leading-[normal]"
         :aria-label="`Page ${item}`"
         :aria-current="item === page ? 'page' : undefined"
         @click="model = item"
       >
         {{ item }}
       </button>
-      <span v-else aria-hidden="true" class="w-6 text-center">…</span>
+      <span v-else aria-hidden="true" class="size-6 text-center leading-[normal]">...</span>
     </template>
 
     <button
@@ -72,7 +73,7 @@ button {
   @apply inline-flex size-6 cursor-pointer items-center justify-center rounded-full transition-colors
          enabled:hover:bg-surface enabled:hover:text-white
          focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
-         disabled:cursor-not-allowed disabled:opacity-50;
+         disabled:cursor-not-allowed disabled:text-[#e5e6e6];
 }
 
 button[aria-current="page"] {

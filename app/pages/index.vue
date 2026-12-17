@@ -7,7 +7,7 @@ useSeoMeta({ title: "Characters | Rick and Morty" })
   <div>
     <div
       aria-hidden="true"
-      class="absolute inset-x-0 top-0 -z-10 h-44 overflow-hidden bg-linear-to-r from-background to-background-end to-50% 2xl:h-48"
+      class="absolute inset-x-0 top-0 -z-10 h-44 overflow-hidden bg-linear-to-r from-background from-[-0.764%] to-background-end to-50% xl:h-46 2xl:h-48"
     >
       <div class="absolute top-[53px] left-[15.3125%] hidden h-[152px] w-[200px] rounded-full bg-primary blur-[80px] lg:block" />
     </div>

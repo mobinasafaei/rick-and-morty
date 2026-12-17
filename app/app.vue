@@ -4,7 +4,7 @@ import Header from "~/core/components/Header.vue";
 
 <template>
   <div class="overflow-x-clip">
-    <div class="page-container">
+    <div class="page-container" :class="{ 'xl:px-16 xl:max-w-[1736px]': $route.path === '/' }">
       <Header />
       <NuxtPage />
     </div>

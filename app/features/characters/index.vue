@@ -1,11 +1,11 @@
 <template>
   <main>
-    <div class="pt-3 pb-6 2xl:pt-7">
+    <div class="pt-3 pb-6 xl:pt-5 2xl:pt-7">
       <CharacterSearch :name="name" @search="handleSearch" />
     </div>
 
     <p v-if="navigationFailed" role="alert">Could not update the results. Please try again.</p>
-    <div ref="results" tabindex="-1" class="py-8 outline-none lg:py-6 2xl:py-16" aria-live="polite">
+    <div ref="results" tabindex="-1" class="py-8 outline-none lg:py-6 xl:py-12 2xl:py-16" aria-live="polite">
       <template v-if="pending">
         <p class="sr-only">Loading characters…</p>
         <div :class="gridClasses">
@@ -49,7 +49,7 @@ import CharacterCardSkeleton from './components/CharacterCardSkeleton.vue'
 import CharacterSearch from './components/CharacterSearch.vue'
 import { useCharacters } from './composables/useCharacters'
 
-const gridClasses = 'grid gap-6 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4 2xl:gap-6'
+const gridClasses = 'grid gap-6 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4 xl:gap-6 2xl:grid-cols-4'
 
 const route = useRoute()
 const router = useRouter()

@@ -1,7 +1,7 @@
 <template>
   <NuxtLink
     :to="`/characters/${character.id}`"
-    class="flex min-w-0 flex-col gap-3 rounded-2xl p-4 wrap-anywhere sm:max-2xl:gap-2 sm:max-2xl:p-3 2xl:gap-4
+    class="flex min-w-0 flex-col gap-3 rounded-2xl p-4 wrap-anywhere sm:max-xl:gap-2 sm:max-xl:p-3 xl:gap-4
            hover:inset-ring hover:inset-ring-surface active:bg-card-tint
            focus-visible:outline-2 focus-visible:outline-primary"
   >
@@ -11,11 +11,11 @@
       class="aspect-square w-full bg-image-placeholder"
       :lazy="lazy"
     />
-    <h2 class="mt-1 text-xl leading-6 font-bold sm:max-2xl:text-lg/6 2xl:mt-0">{{ character.name }}</h2>
+    <h2 class="mt-1 text-xl leading-6 font-bold sm:max-xl:text-lg/6 xl:mt-0">{{ character.name }}</h2>
     <CharacterStatus
       :status="character.status"
       :species="character.species"
-      class="leading-[19px] sm:max-2xl:text-sm/5"
+      class="leading-[19px] sm:max-xl:text-sm/5"
     />
   </NuxtLink>
 </template>

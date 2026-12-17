@@ -21,7 +21,7 @@
       name="name"
       aria-label="Search for characters"
       placeholder="Search for characters..."
-      class="placeholder:text-white!"
+      class="pr-2 placeholder:text-white!"
     />
     <BaseButton type="submit" aria-label="Search" class="sm:px-4">
       <BaseIcon name="search" :size="14" />
