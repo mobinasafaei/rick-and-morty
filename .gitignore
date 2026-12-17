@@ -10,6 +10,9 @@ node_modules/
 .output/
 .nitro/
 dist/
+.agents/
+.skills.json
+skills-lock.json
 .netlify
 
 # Environment variables and secrets
@@ -52,3 +55,4 @@ Thumbs.db
 /REQUIREMENTS.md
 /CODEX_CHANGELOG.md
 /skill.md
+/performance changes needed.md
