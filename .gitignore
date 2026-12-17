@@ -10,6 +10,7 @@ node_modules/
 .output/
 .nitro/
 dist/
+.netlify
 
 # Environment variables and secrets
 .env
