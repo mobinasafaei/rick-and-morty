@@ -80,13 +80,14 @@ watch(() => props.name, (name) => {
 
 function updateDraft(value: string) {
   draft.value = value
+  if (!value && props.name) emit('search', '')
   close()
   const name = value.trim()
   if (name.length >= 2) timer = setTimeout(() => { query.value = name }, 400)
 }
 
 function reopen() {
-  if (!query.value) updateDraft(draft.value)
+  if (draft.value && !query.value) updateDraft(draft.value)
 }
 
 function handleKey(event: KeyboardEvent) {
