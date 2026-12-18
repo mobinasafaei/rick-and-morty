@@ -4,7 +4,6 @@
       <CharacterSearch :url-search-query="urlSearchQuery" @search="handleSearch" />
     </div>
 
-    <p v-if="navigationFailed" role="alert">Could not update the results. Please try again.</p>
     <div ref="results" tabindex="-1" class="py-8 outline-none lg:py-6 xl:py-12 2xl:py-16" aria-live="polite">
       <template v-if="pending">
         <p class="sr-only">Loading characters…</p>
@@ -24,8 +23,8 @@
         <div :class="gridClasses">
           <CharacterCard
             v-for="(character, index) in characters.results"
-            :lazy="!initialList || index >= 4"
-            :priority="initialList && index === 0"
+            :lazy="!isServerRenderedList || index >= 4"
+            :priority="isServerRenderedList && index === 0"
             :key="character.id"
             :character="character"
           />
@@ -38,6 +37,7 @@
 
 <script setup lang="ts">
 import BasePagination from '~/core/components/BasePagination.vue'
+import { usePagination } from '~/core/composables/usePagination'
 import CharacterCard from './components/CharacterCard.vue'
 import CharacterCardSkeleton from './components/CharacterCardSkeleton.vue'
 import CharacterEmptyState from './components/CharacterEmptyState.vue'
@@ -48,44 +48,21 @@ import { useCharacters } from './composables/useCharacters'
 const gridClasses = 'grid gap-6 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4 xl:gap-6 2xl:grid-cols-4'
 
 const route = useRoute()
-const router = useRouter()
 const { fetchAllCharacters } = useCharacters()
 
 const urlSearchQuery = computed(() => typeof route.query.name === 'string' ? route.query.name.trim() : '')
 
-const navigationFailed = ref(false)
-async function navigate(name: string, page: number) {
-  navigationFailed.value = false
-  try {
-    await router.push({ query: { ...route.query, name: name || undefined, page: page > 1 ? String(page) : undefined } })
-  } catch {
-    navigationFailed.value = true
-  }
-}
-
 const results = useTemplateRef('results')
-const page = computed({
-  get() {
-    const value = route.query.page
-    return typeof value === 'string' && /^[1-9]\d*$/.test(value) && Number.isSafeInteger(Number(value))
-      ? Number(value)
-      : 1
-  },
-  set(value: number) {
-    return navigate(urlSearchQuery.value, value)
-  },
+const { page, navigateToPage } = usePagination({
+  scrollToTop: true,
+  focusTarget: results,
 })
 
-const initialList = ref(import.meta.server || useNuxtApp().isHydrating)
-watch([page, urlSearchQuery], () => { initialList.value = false }, { once: true })
-
-watch(page, () => {
-  results.value?.focus({ preventScroll: true })
-  results.value?.scrollIntoView()
-}, { flush: 'post' })
+const isServerRenderedList = ref(import.meta.server || useNuxtApp().isHydrating)
+watch([page, urlSearchQuery], () => { isServerRenderedList.value = false }, { once: true })
 
 function handleSearch(value: string) {
-  return navigate(value, 1)
+  return navigateToPage(1, { name: value || undefined })
 }
 
 const { data: characters, pending, error, refresh } = await useAsyncData(
