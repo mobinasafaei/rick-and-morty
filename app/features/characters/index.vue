@@ -31,7 +31,7 @@
         <div :class="gridClasses">
           <CharacterCard
             v-for="(character, index) in characters.results"
-            :lazy="index >= 4"
+            :lazy="!initialList || index >= 4"
             :key="character.id"
             :character="character"
           />
@@ -79,6 +79,9 @@ const page = computed({
     return navigate(name.value, value)
   },
 })
+
+const initialList = ref(import.meta.server || useNuxtApp().isHydrating)
+watch([page, name], () => { initialList.value = false }, { once: true })
 
 watch(page, () => {
   results.value?.focus({ preventScroll: true })
