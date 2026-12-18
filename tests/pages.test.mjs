@@ -1,11 +1,8 @@
 // Run after pnpm build with node --test tests/pages.test.mjs
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
-import { once } from 'node:events'
-import { createServer } from 'node:http'
+import { startApp } from './start-app.mjs'
 import { test } from 'node:test'
 
-const host = '127.0.0.1'
 const character = {
     id: 1, name: 'Rick', created: 'UNUSED_CHARACTER_DATE', species: 'Human', status: 'Alive',
     episode: ['/episode/1'], location: { name: 'Earth', url: '/location/2' },
@@ -37,29 +34,8 @@ function fixture(req, res) {
     }
 }
 
-async function listen(server) {
-    server.listen(0, host)
-    await once(server, 'listening')
-    return server.address().port
-}
-
 test('production page responses', { timeout: 30000 }, async t => {
-    const api = createServer(fixture)
-    const apiPort = await listen(api)
-    t.after(() => api.close())
-    const socket = createServer()
-    const port = await listen(socket)
-    socket.close()
-    await once(socket, 'close')
-    const app = spawn(process.execPath, ['.output/server/index.mjs'], {
-        env: {
-            ...process.env, NITRO_HOST: host, NITRO_PORT: String(port),
-            NUXT_PUBLIC_API_BASE: `http://${host}:${apiPort}`,
-        },
-        stdio: ['ignore', 'pipe', 'inherit'],
-    })
-    t.after(() => { app.kill() })
-    await once(app.stdout, 'data', { signal: AbortSignal.timeout(10000) })
+    const base = await startApp(t, fixture)
 
     for (const [path, status, ...messages] of [
         ['/', 200, 'href="/characters/1"', 'Rick'],
@@ -75,7 +51,7 @@ test('production page responses', { timeout: 30000 }, async t => {
         ['/characters/404', 404, 'Character not found'],
     ]) {
         await t.test(path, async () => {
-            const response = await fetch(`http://${host}:${port}${path}`)
+            const response = await fetch(`${base}${path}`)
             const html = await response.text()
             assert.equal(response.status, status)
             assert(!html.includes('PRIVATE_UPSTREAM_ERROR'))
