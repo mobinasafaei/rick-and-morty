@@ -9,29 +9,27 @@
       class="max-h-[min(45dvh,360px)] overflow-y-auto overscroll-contain"
       @scroll="onScroll"
     >
-      <div :style="{ height: items.length * rowHeight + 'px', paddingTop: start * rowHeight + 'px' }">
-        <NuxtLink
-          v-for="(character, index) in visible"
-          :id="listId + '-' + character.id"
-          :key="character.id"
-          :to="`/characters/${character.id}`"
-          :prefetch="false"
-          role="option"
-          tabindex="-1"
-          :aria-selected="active === start + index"
-          :aria-posinset="start + index + 1"
-          :aria-setsize="count ?? -1"
-          :style="{ height: rowHeight + 'px' }"
-          class="flex items-center gap-3 px-4 hover:bg-input aria-selected:bg-input"
-        >
-          <CharacterPortrait ref="portraits" thumbnail :src="character.image" :name="character.name" lazy class="size-12 shrink-0 bg-image-placeholder" />
-          <div class="min-w-0 flex-1">
-            <div class="truncate font-medium">{{ character.name }}</div>
-            <CharacterStatus :status="character.status" :species="character.species" class="max-w-full text-sm [&>span:last-child]:truncate" />
-          </div>
-          <span class="text-sm text-primary max-sm:sr-only">View details</span>
-        </NuxtLink>
-      </div>
+      <NuxtLink
+        v-for="(character, index) in items"
+        :id="listId + '-' + character.id"
+        :key="character.id"
+        :to="`/characters/${character.id}`"
+        :prefetch="false"
+        role="option"
+        tabindex="-1"
+        :aria-selected="active === index"
+        :aria-posinset="index + 1"
+        :aria-setsize="count ?? -1"
+        :style="{ height: rowHeight + 'px' }"
+        class="flex items-center gap-3 px-4 hover:bg-input aria-selected:bg-input"
+      >
+        <CharacterPortrait ref="portraits" thumbnail :src="character.image" :name="character.name" lazy class="size-12 shrink-0 bg-image-placeholder" />
+        <div class="min-w-0 flex-1">
+          <div class="truncate font-medium">{{ character.name }}</div>
+          <CharacterStatus :status="character.status" :species="character.species" class="max-w-full text-sm [&>span:last-child]:truncate" />
+        </div>
+        <span class="text-sm text-primary max-sm:sr-only">View details</span>
+      </NuxtLink>
     </div>
     <div role="status" class="text-center text-sm">
       <div v-if="failed" class="p-3">
@@ -78,23 +76,18 @@ function retryImages() {
 }
 
 const rowHeight = 72
-const buffer = 3
-const offset = ref(0)
+const preloadRows = 3
 const active = ref(-1)
-const start = computed(() => Math.max(0, Math.floor(offset.value / rowHeight) - buffer))
-// The viewport fits at most five full rows plus one partially visible row.
-const visible = computed(() => items.value.slice(start.value, start.value + 6 + buffer * 2))
 const selected = computed(() => items.value[active.value])
 const activeId = computed(() => selected.value ? props.listId + '-' + selected.value.id : undefined)
 
 function onScroll() {
   const box = viewport.value!
-  offset.value = box.scrollTop
   const bottom = box.scrollTop + box.clientHeight
   if (active.value * rowHeight >= bottom || (active.value + 1) * rowHeight <= box.scrollTop) {
     active.value = -1
   }
-  if (!failed.value && box.scrollHeight - bottom <= buffer * rowHeight) void loadMore()
+  if (!failed.value && box.scrollHeight - bottom <= preloadRows * rowHeight) void loadMore()
 }
 
 function move(step: number) {
