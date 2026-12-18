@@ -10,6 +10,7 @@
       :name="character.name"
       class="aspect-square w-full bg-image-placeholder"
       :lazy="lazy"
+      :priority="priority"
     />
     <h2 class="mt-1 text-xl leading-6 font-bold sm:max-xl:text-lg/6 xl:mt-0">{{ character.name }}</h2>
     <CharacterStatus
@@ -25,5 +26,5 @@ import type { CharacterSummary } from '../character'
 import CharacterPortrait from './CharacterPortrait.vue'
 import CharacterStatus from './CharacterStatus.vue'
 
-defineProps<{ character: CharacterSummary, lazy?: boolean }>()
+defineProps<{ character: CharacterSummary, lazy?: boolean, priority?: boolean }>()
 </script>

@@ -8,6 +8,7 @@
       <div class="absolute top-46 -left-10 h-38 w-50 rounded-full bg-primary blur-[80px] lg:top-26 lg:left-[15%]" />
     </div>
     <CharacterPortrait
+      priority
       :src="character.image"
       :name="character.name"
       class="size-45 shrink-0 bg-hero-tint lg:size-60"

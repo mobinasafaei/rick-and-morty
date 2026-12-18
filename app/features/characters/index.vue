@@ -32,6 +32,7 @@
           <CharacterCard
             v-for="(character, index) in characters.results"
             :lazy="!initialList || index >= 4"
+            :priority="initialList && index === 0"
             :key="character.id"
             :character="character"
           />
