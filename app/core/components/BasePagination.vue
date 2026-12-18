@@ -2,10 +2,11 @@
   <nav
     v-if="totalPages > 1"
     aria-label="Pagination"
-    class="flex items-center justify-center gap-1 max-[319px]:gap-0 min-[360px]:gap-2 text-base font-medium text-pagination"
+    class="flex items-center justify-center gap-0 min-[400px]:gap-1 min-[448px]:gap-2 text-base font-medium text-pagination"
   >
     <button
       type="button"
+      class="navigation"
       aria-label="First page"
       :disabled="page === 1"
       @click="model = 1"
@@ -14,6 +15,7 @@
     </button>
     <button
       type="button"
+      class="navigation"
       aria-label="Previous page"
       :disabled="page === 1"
       @click="model = page - 1"
@@ -25,18 +27,18 @@
       <button
         v-if="typeof item === 'number'"
         type="button"
-        class="items-start! leading-[normal]"
         :aria-label="`Page ${item}`"
         :aria-current="item === page ? 'page' : undefined"
         @click="model = item"
       >
         {{ item }}
       </button>
-      <span v-else aria-hidden="true" class="size-6 text-center leading-[normal]">...</span>
+      <span v-else aria-hidden="true" class="w-3 text-center leading-none sm:w-6">…</span>
     </template>
 
     <button
       type="button"
+      class="navigation"
       aria-label="Next page"
       :disabled="page === totalPages"
       @click="model = page + 1"
@@ -45,6 +47,7 @@
     </button>
     <button
       type="button"
+      class="navigation"
       aria-label="Last page"
       :disabled="page === totalPages"
       @click="model = totalPages"
@@ -70,10 +73,14 @@ const items = computed(() => getPaginationItems(page.value, totalPages))
 @reference "../../assets/css/main.css";
 
 button {
-  @apply inline-flex size-6 cursor-pointer items-center justify-center rounded-full transition-colors
+  @apply inline-flex size-6 shrink-0 cursor-pointer leading-none max-[319px]:size-5 items-center justify-center rounded-full transition-colors
          enabled:hover:bg-surface enabled:hover:text-white
          focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
-         disabled:cursor-not-allowed disabled:text-[#e5e6e6];
+         disabled:cursor-not-allowed disabled:text-pagination;
+}
+
+button.navigation:enabled {
+  @apply text-white;
 }
 
 button[aria-current="page"] {

@@ -6,12 +6,15 @@ export function getPaginationItems(currentPage: number, totalPages: number): Pag
     return Array.from({ length: totalPages }, (_, index) => index + 1)
   }
 
-  // First and last already have dedicated buttons. Keep adjacent pages visible.
-  const start = currentPage <= 4 ? 1 : currentPage >= totalPages - 3 ? totalPages - 4 : currentPage - 1
-  const end = start === 1 ? 5 : currentPage >= totalPages - 3 ? totalPages : start + 3
+  const start = Math.max(1, Math.min(currentPage - 2, totalPages - 4))
+  const end = start + 4
   const items: PaginationItem[] = []
-  if (start > 1) items.push('start-ellipsis')
+
+  if (start > 1) items.push(1)
+  if (start > 2) items.push('start-ellipsis')
   for (let page = start; page <= end; page++) items.push(page)
-  if (end < totalPages) items.push('end-ellipsis')
+  if (end < totalPages - 1) items.push('end-ellipsis')
+  if (end < totalPages) items.push(totalPages)
+
   return items
 }
