@@ -12,21 +12,14 @@
           <CharacterCardSkeleton v-for="index in 20" :key="index" />
         </div>
       </template>
-      <div v-else-if="error && error.statusCode !== 404" role="alert" class="text-center">
-        <p>Failed to load characters.</p>
-        <button class="text-primary underline" @click="refresh()">Try again</button>
-      </div>
-      <div v-else-if="!characters?.results.length" class="space-y-4 text-center">
-        <template v-if="page > 1">
-          <p>This page has no results.</p>
-          <button class="text-primary underline" @click="page = 1">Show first page</button>
-        </template>
-        <template v-else-if="name">
-          <p class="wrap-anywhere">No characters found for “{{ name }}”.</p>
-          <button class="text-primary underline" @click="handleSearch('')">Clear search</button>
-        </template>
-        <p v-else>No characters available.</p>
-      </div>
+      <CharacterLoadError v-else-if="error && error.statusCode !== 404" @retry="refresh()" />
+      <CharacterEmptyState
+        v-else-if="!characters?.results.length"
+        :page="page"
+        :search-query="name"
+        @first-page="page = 1"
+        @clear-search="handleSearch('')"
+      />
       <template v-else-if="characters">
         <div :class="gridClasses">
           <CharacterCard
@@ -47,6 +40,8 @@
 import BasePagination from '~/core/components/BasePagination.vue'
 import CharacterCard from './components/CharacterCard.vue'
 import CharacterCardSkeleton from './components/CharacterCardSkeleton.vue'
+import CharacterEmptyState from './components/CharacterEmptyState.vue'
+import CharacterLoadError from './components/CharacterLoadError.vue'
 import CharacterSearch from './components/CharacterSearch.vue'
 import { useCharacters } from './composables/useCharacters'
 
