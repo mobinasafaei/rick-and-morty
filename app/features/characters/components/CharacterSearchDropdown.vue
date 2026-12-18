@@ -24,7 +24,7 @@
           :style="{ height: rowHeight + 'px' }"
           class="flex items-center gap-3 px-4 hover:bg-input aria-selected:bg-input"
         >
-          <CharacterPortrait :src="character.image" :name="character.name" lazy class="size-12 shrink-0 bg-image-placeholder" />
+          <CharacterPortrait ref="portraits" thumbnail :src="character.image" :name="character.name" lazy class="size-12 shrink-0 bg-image-placeholder" />
           <div class="min-w-0 flex-1">
             <div class="truncate font-medium">{{ character.name }}</div>
             <CharacterStatus :status="character.status" :species="character.species" class="max-w-full text-sm [&>span:last-child]:truncate" />
@@ -47,6 +47,14 @@
       </template>
       <p v-else-if="!items.length" class="p-4">No characters found.</p>
     </div>
+    <button
+      v-if="failedPortraits.length"
+      type="button"
+      class="w-full border-t border-input p-3 text-sm text-primary hover:bg-input"
+      @click="retryImages"
+    >
+      Reload failed images
+    </button>
     <button v-if="items.length" type="submit" class="w-full border-t border-input p-3 font-medium text-primary hover:bg-input">
       View all results<span v-if="count"> ({{ count }})</span>
     </button>
@@ -61,6 +69,14 @@ import { useCharacterSuggestions } from '../composables/useCharacterSuggestions'
 const props = defineProps<{ name: string, listId: string }>()
 const { items, count, pending, failed, loadMore } = useCharacterSuggestions(props.name)
 const viewport = useTemplateRef('viewport')
+// Keep interactive controls outside the listbox options.
+const portraits = useTemplateRef<InstanceType<typeof CharacterPortrait>[]>('portraits')
+const failedPortraits = computed(() => portraits.value?.filter(portrait => portrait.canRetry) ?? [])
+
+function retryImages() {
+  for (const portrait of failedPortraits.value) portrait.retry()
+}
+
 const rowHeight = 72
 const buffer = 3
 const offset = ref(0)
