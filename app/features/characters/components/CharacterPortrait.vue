@@ -1,9 +1,10 @@
 <template>
-  <div
-    ref="portrait"
-    class="overflow-hidden rounded-lg"
-    :class="{ 'motion-safe:animate-pulse': src && status === 'loading' }"
-  >
+  <div ref="portrait" class="relative overflow-hidden rounded-lg">
+    <span
+      v-if="src && status === 'loading'"
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 motion-safe:animate-pulse motion-safe:bg-white/10"
+    />
     <img
       v-if="showImage"
       :key="src"
@@ -13,7 +14,7 @@
       :fetchpriority="priority && !lazy ? 'high' : undefined"
       :decoding="lazy ? 'async' : undefined"
       alt=""
-      class="size-full object-cover"
+      class="relative size-full object-cover"
       @load="status = 'loaded'"
       @error="status = 'error'"
     >
@@ -38,15 +39,15 @@ import { usePortraitVisibility } from '../composables/usePortraitVisibility'
 const props = defineProps<{ src?: string, name: string, lazy?: boolean, priority?: boolean, thumbnail?: boolean }>()
 const portrait = useTemplateRef('portrait')
 const image = useTemplateRef('image')
-const visible = usePortraitVisibility(portrait, props)
+
 const status = ref<'loading' | 'loaded' | 'error'>('loading')
+const visible = usePortraitVisibility(portrait, props, status)
 const canRetry = computed(() => !!props.src && status.value === 'error')
 const hasError = computed(() => !props.src || canRetry.value)
 const showImage = computed(() => visible.value && !hasError.value)
 const initial = computed(() => props.name.trim().charAt(0) || '?')
 
 function retry() {
-  // Remount the failed image with its original URL and browser cache policy.
   if (canRetry.value) status.value = 'loading'
 }
 
@@ -55,7 +56,6 @@ defineExpose({ canRetry, retry })
 watch(() => props.src, () => { status.value = 'loading' })
 
 onMounted(() => {
-  // The image may have finished loading before hydration.
   if (image.value?.complete) status.value = image.value.naturalWidth ? 'loaded' : 'error'
 })
 </script>
