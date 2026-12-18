@@ -1,7 +1,7 @@
 <template>
   <main>
     <div class="pt-3 pb-6 xl:pt-5 2xl:pt-7">
-      <CharacterSearch :name="name" @search="handleSearch" />
+      <CharacterSearch :url-search-query="urlSearchQuery" @search="handleSearch" />
     </div>
 
     <p v-if="navigationFailed" role="alert">Could not update the results. Please try again.</p>
@@ -16,7 +16,7 @@
       <CharacterEmptyState
         v-else-if="!characters?.results.length"
         :page="page"
-        :search-query="name"
+        :search-query="urlSearchQuery"
         @first-page="page = 1"
         @clear-search="handleSearch('')"
       />
@@ -51,7 +51,7 @@ const route = useRoute()
 const router = useRouter()
 const { fetchAllCharacters } = useCharacters()
 
-const name = computed(() => typeof route.query.name === 'string' ? route.query.name.trim() : '')
+const urlSearchQuery = computed(() => typeof route.query.name === 'string' ? route.query.name.trim() : '')
 
 const navigationFailed = ref(false)
 async function navigate(name: string, page: number) {
@@ -72,12 +72,12 @@ const page = computed({
       : 1
   },
   set(value: number) {
-    return navigate(name.value, value)
+    return navigate(urlSearchQuery.value, value)
   },
 })
 
 const initialList = ref(import.meta.server || useNuxtApp().isHydrating)
-watch([page, name], () => { initialList.value = false }, { once: true })
+watch([page, urlSearchQuery], () => { initialList.value = false }, { once: true })
 
 watch(page, () => {
   results.value?.focus({ preventScroll: true })
@@ -89,8 +89,8 @@ function handleSearch(value: string) {
 }
 
 const { data: characters, pending, error, refresh } = await useAsyncData(
-  () => `characters:${page.value}:${name.value}`,
-  (_, { signal }) => fetchAllCharacters({ page: page.value, name: name.value || undefined }, signal),
+  () => `characters:${page.value}:${urlSearchQuery.value}`,
+  (_, { signal }) => fetchAllCharacters({ page: page.value, name: urlSearchQuery.value || undefined }, signal),
 )
 
 if (import.meta.server && error.value && error.value.statusCode !== 404) {

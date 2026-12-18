@@ -1,118 +1,130 @@
 <template>
-  <form
-    role="search"
-    ref="form"
-    @keydown.esc.prevent="close"
-    class="relative flex gap-4 rounded-lg bg-background p-4"
-    @submit.prevent="submitSearch"
-  >
-    <BaseInput
-      :model-value="draft"
-      @update:model-value="updateDraft"
+  <form role="search" class="rounded-lg bg-background" @submit.prevent="submitSearch">
+    <BaseCombobox
+      :model-value="inputValue"
+      :open="!!suggestionsQuery"
+      :items="items"
+      :count="count"
+      :pending="pending"
+      :failed="failed"
+      :row-height="72"
+      list-label="Character suggestions"
       type="search"
-      role="combobox"
-      autocomplete="off"
-      aria-autocomplete="list"
-      :aria-expanded="!!query"
-      :aria-controls="query ? listId : undefined"
-      :aria-activedescendant="dropdown?.activeId"
-      @keydown="handleKey"
-      @click="reopen"
       name="name"
       aria-label="Search for characters"
       placeholder="Search for characters..."
       class="pr-2 placeholder:text-white!"
-    />
-    <BaseButton type="submit" aria-label="Search" class="sm:px-4">
-      <BaseIcon name="search" :size="14" />
-      <span class="hidden text-sm sm:inline">Search</span>
-    </BaseButton>
-    <CharacterSearchDropdown
-      v-if="query"
-      ref="dropdown"
-      :key="query"
-      :name="query"
-      :list-id="listId"
-    />
+      @update:model-value="updateInputValue"
+      @open="scheduleSuggestions(inputValue)"
+      @close="resetSuggestions"
+      @select="navigateTo(`/characters/${$event.id}`)"
+      @load-more="loadMore"
+    >
+      <template #actions>
+        <BaseButton type="submit" aria-label="Search" class="sm:px-4">
+          <BaseIcon name="search" :size="14" />
+          <span class="hidden text-sm sm:inline">Search</span>
+        </BaseButton>
+      </template>
+
+      <template #options="{ getOptionProps }">
+        <CharacterSuggestionItem
+          v-for="(character, index) in items"
+          ref="suggestions"
+          :key="character.id"
+          :character="character"
+          v-bind="getOptionProps(character, index)"
+        />
+      </template>
+
+      <template #error>
+        <CharacterSuggestionsLoadError @retry="loadMore" />
+      </template>
+      <template #loading>
+        <CharacterSuggestionsLoading :has-items="items.length > 0" />
+      </template>
+      <template #empty>
+        <CharacterSuggestionsEmptyState />
+      </template>
+
+      <template #footer>
+        <button
+          v-if="failedSuggestions.length"
+          type="button"
+          class="w-full border-t border-input p-3 text-sm text-primary hover:bg-input"
+          @click="retryFailedImages"
+        >
+          Reload failed images
+        </button>
+        <button v-if="items.length" type="submit" class="w-full border-t border-input p-3 font-medium text-primary hover:bg-input">
+          View all results<span v-if="count"> ({{ count }})</span>
+        </button>
+      </template>
+    </BaseCombobox>
   </form>
 </template>
 
 <script setup lang="ts">
-import CharacterSearchDropdown from './CharacterSearchDropdown.vue'
-import BaseInput from '~/core/components/BaseInput.vue'
+import BaseCombobox from '~/core/components/BaseCombobox.vue'
 import BaseButton from '~/core/components/BaseButton.vue'
 import BaseIcon from '~/core/components/BaseIcon.vue'
+import CharacterSuggestionItem from './CharacterSuggestionItem.vue'
+import CharacterSuggestionsEmptyState from './CharacterSuggestionsEmptyState.vue'
+import CharacterSuggestionsLoadError from './CharacterSuggestionsLoadError.vue'
+import CharacterSuggestionsLoading from './CharacterSuggestionsLoading.vue'
+import { useCharacterSuggestions } from '../composables/useCharacterSuggestions'
 
-const props = defineProps<{ name: string }>()
+const props = defineProps<{ urlSearchQuery: string }>()
 const emit = defineEmits<{ search: [value: string] }>()
 
-const draft = ref(props.name)
+const inputValue = ref(props.urlSearchQuery)
+const suggestionsQuery = ref('')
+const { items, count, pending, failed, loadMore } = useCharacterSuggestions(suggestionsQuery)
+const suggestions = useTemplateRef<InstanceType<typeof CharacterSuggestionItem>[]>('suggestions')
+const failedSuggestions = computed(() => suggestions.value?.filter(item => item.canRetry) ?? [])
 
-const listId = useId()
-const form = useTemplateRef('form')
-const dropdown = useTemplateRef('dropdown')
-const query = ref('')
+function retryFailedImages() {
+  for (const item of failedSuggestions.value) item.retry()
+}
+
 let timer: ReturnType<typeof setTimeout> | undefined
 
-function close() {
+function resetSuggestions() {
   clearTimeout(timer)
-  query.value = ''
+  suggestionsQuery.value = ''
 }
 
-function dismissOutside(event: Event) {
-  if (!form.value?.contains(event.target as Node)) close()
-}
+onBeforeUnmount(() => clearTimeout(timer))
 
-onMounted(() => {
-  document.addEventListener('pointerdown', dismissOutside)
-  document.addEventListener('focusin', dismissOutside)
-})
-onBeforeUnmount(() => {
-  clearTimeout(timer)
-  document.removeEventListener('pointerdown', dismissOutside)
-  document.removeEventListener('focusin', dismissOutside)
+watch(() => props.urlSearchQuery, (urlSearchQuery) => {
+  resetSuggestions()
+  inputValue.value = urlSearchQuery
 })
 
-watch(() => props.name, (name) => {
-  close()
-  draft.value = name
-})
-
-function updateDraft(value: string) {
-  draft.value = value
-  if (!value && props.name) emit('search', '')
-  close()
-  const name = value.trim()
-  if (name.length >= 2) timer = setTimeout(() => { query.value = name }, 400)
-}
-
-function reopen() {
-  if (draft.value && !query.value) updateDraft(draft.value)
-}
-
-function handleKey(event: KeyboardEvent) {
-  if (event.isComposing) return
-  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-    event.preventDefault()
-    if (dropdown.value) dropdown.value.move(event.key === 'ArrowDown' ? 1 : -1)
-    else reopen()
-  } else if (event.key === 'Enter' && dropdown.value?.selected) {
-    event.preventDefault()
-    const id = dropdown.value.selected.id
-    close()
-    navigateTo(`/characters/${id}`)
+function scheduleSuggestions(value: string) {
+  resetSuggestions()
+  const trimmedInput = value.trim()
+  if (trimmedInput.length >= 2) {
+    timer = setTimeout(() => { suggestionsQuery.value = trimmedInput }, 400)
   }
 }
 
+function updateInputValue(value: string) {
+  inputValue.value = value
+  const shouldClearAppliedSearch = value === '' && props.urlSearchQuery !== ''
+  if (shouldClearAppliedSearch) emit('search', '')
+  scheduleSuggestions(value)
+}
+
 function submitSearch() {
-  close()
-  draft.value = draft.value.trim()
-  emit('search', draft.value)
+  resetSuggestions()
+  inputValue.value = inputValue.value.trim()
+  emit('search', inputValue.value)
 }
 </script>
 
 <style scoped>
-input[type="search"]::-webkit-search-cancel-button {
+:deep(input[type="search"])::-webkit-search-cancel-button {
   -webkit-appearance: none;
   width: 1rem;
   height: 1rem;
