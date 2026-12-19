@@ -42,7 +42,6 @@ const portraitSrc = computed(() => {
   const { src, thumbnail } = props
   if (import.meta.dev || !netlifyAvatars || !src || !/^https:\/\/rickandmortyapi\.com\/api\/character\/avatar\/\d+\.jpeg$/.test(src)) return src
 
-  // Keep the original 300px size for cards and heroes. Suggestions render at 48px.
   return `/.netlify/images?url=${encodeURIComponent(src)}${thumbnail ? '&w=96' : ''}`
 })
 const image = useTemplateRef('image')
