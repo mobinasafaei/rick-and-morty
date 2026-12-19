@@ -1,4 +1,4 @@
-import { productionSiteUrl } from './app/core/utils/urls'
+import { publicUrls } from './shared/publicUrls'
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineNuxtConfig({
@@ -22,10 +22,15 @@ export default defineNuxtConfig({
             tailwindcss(),
         ],
     },
+    hooks: {
+        'build:before'() {
+            publicUrls({ siteUrl: process.env.NUXT_PUBLIC_SITE_URL, apiBase: process.env.NUXT_PUBLIC_API_BASE })
+        },
+    },
     runtimeConfig: {
         public: {
-            siteUrl: process.env.NUXT_PUBLIC_SITE_URL || productionSiteUrl,
-            apiBase: process.env.NUXT_PUBLIC_API_BASE || '',
+            siteUrl: '',
+            apiBase: '',
         },
     },
 })

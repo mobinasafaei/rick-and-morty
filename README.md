@@ -20,18 +20,12 @@ The route examples below describe the current repository. The live demo may stil
 
 Use **Node.js 24** to match Netlify and run the TypeScript sitemap script directly. Use **pnpm** with the checked-in lockfile. No API key is required.
 
-From the repository root, run `pnpm install`. Create or update `.env` in the same directory with the full API base URL.
+From the repository root, run `pnpm install`. For a new checkout, run `cp .env.example .env`. If you already have a local `.env`, update both values using [.env.example](.env.example) as a guide. Git ignores `.env`.
 
-```dotenv
-NUXT_PUBLIC_API_BASE=https://rickandmortyapi.com/api
-```
+Both variables are required and public. Use absolute HTTP(S) URLs without credentials, query strings or fragments.
 
-| Variable | Requirement | Purpose |
-| --- | --- | --- |
-| `NUXT_PUBLIC_API_BASE` | Required | REST endpoint shared by the app, server routes and sitemap generator. Use the value above without a trailing slash. |
-| `NUXT_PUBLIC_SITE_URL` | Optional | Absolute site origin for metadata and sitemap URLs. Defaults to `https://rick-and-morty-mobina-safaei.netlify.app`. |
-
-**If using [.env.example](.env.example)**, fill in `NUXT_PUBLIC_API_BASE` as shown above and remove the empty site URL line. The sitemap generator accepts an omitted site URL but rejects an empty string. Set an explicit origin without a path when deploying to another domain.
+- `NUXT_PUBLIC_SITE_URL` is the site origin without a path. It supplies canonical links, social metadata, structured data and sitemap URLs.
+- `NUXT_PUBLIC_API_BASE` is the REST base URL including the API path. The app, server routes and manual sitemap generator share it.
 
 Run `pnpm dev` and open [localhost:3000](http://localhost:3000). To preview a production build locally, run `pnpm build` followed by `pnpm preview`.
 
@@ -154,7 +148,7 @@ The repository currently has no automated test suite or test script. After build
 
 [netlify.toml](netlify.toml) sets Node.js 24, the Nitro `netlify` preset, `pnpm build` and the `dist` publish directory. It enables `NETLIFY_AVATARS` and restricts remote image URLs to the API’s avatar pattern.
 
-Set `NUXT_PUBLIC_API_BASE` in Netlify and override the site origin if needed. After deployment, compare the canonical origin with `/robots.txt` and `/sitemap.xml`. Submit the production sitemap in Search Console.
+Set both `NUXT_PUBLIC_SITE_URL` and `NUXT_PUBLIC_API_BASE` for the Netlify build and SSR functions. Production servers need these environment variables at runtime. If the avatar host or path changes, update the Netlify image allowlist. After deployment, compare the canonical origin with `/robots.txt` and `/sitemap.xml`. Submit the production sitemap in Search Console.
 
 [Nuxt configuration](nuxt.config.ts) adds `X-Robots-Tag: noindex` to route responses for Netlify’s `deploy-preview` and `branch-deploy` contexts. Configure equivalent protection for previews hosted elsewhere.
 

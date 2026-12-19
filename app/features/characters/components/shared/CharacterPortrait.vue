@@ -36,11 +36,15 @@
 </template>
 
 <script setup lang="ts">
+import { publicUrls } from '#shared/publicUrls'
+
+const avatarBase = publicUrls(useRuntimeConfig().public).apiBase + '/character/avatar/'
 const props = defineProps<{ src?: string, name: string, lazy?: boolean, priority?: boolean, thumbnail?: boolean }>()
 const { netlifyAvatars } = useAppConfig()
 const portraitSrc = computed(() => {
   const { src, thumbnail } = props
-  if (import.meta.dev || !netlifyAvatars || !src || !/^https:\/\/rickandmortyapi\.com\/api\/character\/avatar\/\d+\.jpeg$/.test(src)) return src
+  if (import.meta.dev || !netlifyAvatars || !src || !src.startsWith(avatarBase)
+      || !/^\d+\.jpeg$/.test(src.slice(avatarBase.length))) return src
 
   return `/.netlify/images?url=${encodeURIComponent(src)}${thumbnail ? '&w=96' : ''}`
 })

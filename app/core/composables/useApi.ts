@@ -1,4 +1,5 @@
-export const useApi = (baseURL = useRuntimeConfig().public.apiBase) => {
+import { publicUrls } from '#shared/publicUrls'
+export const useApi = (baseURL = publicUrls(useRuntimeConfig().public).apiBase) => {
     const api = $fetch.create({ baseURL, retry: false })
 
     return async function get<T>(path: string, signal: AbortSignal, query?: Record<string, unknown>): Promise<T> {

@@ -1,3 +1,4 @@
+import { publicUrls } from '#shared/publicUrls'
 import type { H3Event } from 'h3'
 
 // Cloudflare's 429 responses can omit CORS headers, hiding the status from browser fetch.
@@ -5,7 +6,7 @@ export async function fetchCharacterApi(event: H3Event, path: string, query?: { 
     setResponseHeader(event, 'Cache-Control', 'no-store')
     const response = await $fetch.raw(path, {
         query,
-        baseURL: useRuntimeConfig(event).public.apiBase,
+        baseURL: publicUrls(useRuntimeConfig(event).public).apiBase,
         retry: false,
         ignoreResponseError: true,
         timeout: 30_000,

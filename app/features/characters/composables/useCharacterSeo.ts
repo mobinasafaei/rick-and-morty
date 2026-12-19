@@ -1,9 +1,8 @@
-import { siteOrigin } from '~/core/utils/urls'
+import { publicUrls } from '#shared/publicUrls'
 import { pageTitle, type PageSeo } from '../utils/seo'
 
 export function useCharacterSeo(resolve: (site: string) => PageSeo) {
-    const configured = useRuntimeConfig().public.siteUrl
-    const site = siteOrigin(configured || useRequestURL().origin)
+    const { siteUrl: site } = publicUrls(useRuntimeConfig().public)
     const meta = computed(() => resolve(site))
     const socialTitle = () => pageTitle(meta.value.title)
 

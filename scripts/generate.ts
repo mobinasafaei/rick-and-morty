@@ -1,11 +1,12 @@
 import { mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { setTimeout as wait } from 'node:timers/promises'
-import { productionSiteUrl, siteOrigin } from '../app/core/utils/urls.ts'
+import { publicUrls } from '../shared/publicUrls.ts'
 import { collectUrls, sitemapXml } from './sitemap.ts'
 
-const site = siteOrigin(process.env.NUXT_PUBLIC_SITE_URL ?? productionSiteUrl)
-const base = process.env.NUXT_PUBLIC_API_BASE
-if (!base) throw new Error('Set NUXT_PUBLIC_API_BASE in .env before generating the sitemap')
+const { siteUrl: site, apiBase: base } = publicUrls({
+    siteUrl: process.env.NUXT_PUBLIC_SITE_URL,
+    apiBase: process.env.NUXT_PUBLIC_API_BASE,
+})
 
 async function loadPage(page: number) {
     for (let attempt = 0; ; attempt++) {
