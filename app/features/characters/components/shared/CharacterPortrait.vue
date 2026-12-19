@@ -7,9 +7,9 @@
     />
     <img
       v-if="!hasError"
-      :key="src"
+      :key="portraitSrc"
       ref="image"
-      :src="src"
+      :src="portraitSrc"
       :loading="lazy ? 'lazy' : 'eager'"
       :fetchpriority="priority && !lazy ? 'high' : undefined"
       :decoding="lazy ? 'async' : undefined"
@@ -37,6 +37,14 @@
 
 <script setup lang="ts">
 const props = defineProps<{ src?: string, name: string, lazy?: boolean, priority?: boolean, thumbnail?: boolean }>()
+const { netlifyAvatars } = useAppConfig()
+const portraitSrc = computed(() => {
+  const { src, thumbnail } = props
+  if (import.meta.dev || !netlifyAvatars || !src || !/^https:\/\/rickandmortyapi\.com\/api\/character\/avatar\/\d+\.jpeg$/.test(src)) return src
+
+  // Keep the original 300px size for cards and heroes. Suggestions render at 48px.
+  return `/.netlify/images?url=${encodeURIComponent(src)}${thumbnail ? '&w=96' : ''}`
+})
 const image = useTemplateRef('image')
 
 const status = ref<'loading' | 'loaded' | 'error'>('loading')
@@ -50,7 +58,7 @@ function retry() {
 
 defineExpose({ canRetry, retry })
 
-watch(() => props.src, () => { status.value = 'loading' })
+watch(portraitSrc, () => { status.value = 'loading' })
 
 onMounted(() => {
   if (image.value?.complete) status.value = image.value.naturalWidth ? 'loaded' : 'error'

@@ -6,3 +6,7 @@
   NODE_VERSION = "24"
   PNPM_FLAGS = "--shamefully-hoist"
   NITRO_PRESET = "netlify"
+  NETLIFY_AVATARS = "true"
+
+[images]
+  remote_images = ['^https://rickandmortyapi\.com/api/character/avatar/[0-9]+\.jpeg$']
