@@ -14,7 +14,7 @@
         :shown-page="displayed?.page"
         @retry="refresh()"
       />
-      <template v-if="pending && !displayed">
+      <template v-if="pending">
         <div :class="gridClasses">
           <CharacterCardSkeleton v-for="index in 20" :key="index" />
         </div>
@@ -91,7 +91,7 @@ watch(characters, data => {
 const displayed = computed(() => {
   const last = previous.value
   if (notFound.value || last?.name !== urlSearchQuery.value || !last.data.results.length) return
-  if (last.page === page.value || pending.value || error.value) return last
+  if (last.page === page.value || error.value) return last
 })
 
 if (import.meta.server && error.value && !notFound.value) {
