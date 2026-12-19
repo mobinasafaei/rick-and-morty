@@ -39,7 +39,7 @@
         <BasePagination
           :model-value="displayed.page"
           :total-pages="displayed.data.info.pages"
-          class="mt-6 max-sm:mx-auto max-sm:w-full max-sm:max-w-[312px] lg:mt-10"
+          class="my-6 max-sm:mx-auto max-sm:w-full max-sm:max-w-[312px] lg:my-10"
           @update:model-value="page = $event"
         />
       </template>
@@ -82,7 +82,6 @@ const { data: characters, pending, error, refresh } = await useAsyncData(
 
 const { notFound, rateLimit, applyResponseHeaders } = useApiError(error)
 
-// Retain the last successful page only while navigating within the same search.
 const previous = shallowRef<{ page: number, name: string, data: NonNullable<typeof characters.value> }>()
 watch(characters, data => {
   if (data) previous.value = { page: page.value, name: urlSearchQuery.value, data }
