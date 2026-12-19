@@ -87,7 +87,3 @@ Development, startup and `pnpm build` use the existing public files without rege
 Netlify deploy previews and branch deploys receive an X-Robots-Tag noindex header. Use an equivalent header or access control for preview hosts outside Netlify. Leave the production context set to production. Verify the deployed origin in the canonical links and robots.txt, then submit /sitemap.xml in Search Console.
 
 Character links require both ID and slug. Old ID-only links return 404 by design. Update external links where possible. A stale slug still renders the character and points to the current canonical URL.
-
-### Regression checks
-
-Run `pnpm test` for offline tests. For production HTML checks, export the same site URL used at build time, start the Node build with `node .output/server/index.mjs`, then run `node tests/http.ts http://127.0.0.1:3000`. These checks use the server's configured API and can fail during upstream outages or rate limiting.
