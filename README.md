@@ -152,22 +152,19 @@ pnpm preview
 
 ## Design Implementation
 
-### Figma Integration
+The interface was developed based on the supplied Figma designs, with an emphasis on visual consistency, reusable components, and responsive behavior across different screen sizes.
+
+<details>
+<summary><strong>Figma Integration</strong></summary>
 
 I used **Figma MCP** during development to inspect the supplied design directly, extract layout specifications, and review component dimensions, typography, spacing, and color values.
 
-The design included four reference frames.
+The extracted design specifications were translated into reusable Vue components and Tailwind CSS design tokens.
 
-| Screen | Reference width |
-|---|---:|
-| Character listing — Desktop | 1920px |
-| Character listing — Mobile | 360px |
-| Character details — Desktop | 1920px |
-| Character details — Mobile | 360px |
+</details>
 
-The extracted design specifications were translated into reusable components and Tailwind CSS design tokens.
-
-### Design System
+<details>
+<summary><strong>Design System</strong></summary>
 
 - Centralized color tokens using Tailwind CSS `@theme`.
 - Fourteen color values extracted from the supplied design.
@@ -177,18 +174,18 @@ The extracted design specifications were translated into reusable components and
 - Consistent hover, focus, loading, and disabled states.
 - CSS-based gradients and decorative elements.
 
-### Responsive Layout
+</details>
+
+<details>
+<summary><strong>Responsive Layout</strong></summary>
 
 The supplied designs covered desktop and mobile layouts. Intermediate viewport sizes required additional layout decisions to maintain readability, consistent spacing, and usable component dimensions.
 
-| Viewport | Character grid | Episode grid | Character profile |
-|---|---:|---:|---|
-| Below 640px | 1 column | 1 column | Stacked |
-| 640–1023px | 2 columns | 2 columns | Stacked |
-| 1024–1279px | 4 columns | 3 columns | Horizontal |
-| 1280px and above | 4 columns | 4 columns | Horizontal |
+The character grid, detail pages, search interface, and pagination adapt to different screen sizes through Tailwind CSS responsive utilities.
 
 Layouts were reviewed during development at multiple viewport widths, including 360px, 768px, 1024px, 1280px, 1366px, 1440px, and 1920px.
+
+</details>
 
 ---
 
