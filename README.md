@@ -468,7 +468,10 @@ Related resource failures are handled independently so that available character 
 
 ## Performance Optimizations
 
-### Font Optimization
+Performance improvements focus on reducing asset sizes, optimizing image delivery, and minimizing unnecessary network requests.
+
+<details>
+<summary><strong>Font Optimization</strong></summary>
 
 Rubik is self-hosted to reduce dependency on external font services.
 
@@ -482,7 +485,10 @@ The original variable fonts were converted to WOFF2. A dedicated Latin subset wa
 
 The font configuration uses variable weights and `font-display: swap`.
 
-### Logo Optimization
+</details>
+
+<details>
+<summary><strong>Logo Optimization</strong></summary>
 
 The header logo was optimized through multiple format comparisons.
 
@@ -497,7 +503,10 @@ The final asset is approximately **94.3% smaller** than the intermediate optimiz
 
 These measurements represent asset file sizes recorded during development and do not imply an equivalent improvement in page loading time.
 
-### Character Images
+</details>
+
+<details>
+<summary><strong>Character Image Optimization</strong></summary>
 
 - Native lazy loading for offscreen portraits.
 - Eager loading for the first four listing images.
@@ -506,7 +515,10 @@ These measurements represent asset file sizes recorded during development and do
 - Independent image failure recovery.
 - Smaller thumbnails for autocomplete suggestions.
 
-### Netlify Image CDN
+</details>
+
+<details>
+<summary><strong>Netlify Image CDN & Caching</strong></summary>
 
 Eligible character portraits are delivered through Netlify Image CDN in production.
 
@@ -521,6 +533,8 @@ Cache-Control: public, max-age=7776000, immutable
 This permits browser caching for up to 90 days. The sampled CDN responses also indicated that the images were stored at the edge.
 
 API proxy responses use `Cache-Control: no-store`, keeping their caching behavior independent from image delivery.
+
+</details>
 
 ---
 
