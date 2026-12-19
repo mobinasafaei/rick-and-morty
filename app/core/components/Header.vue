@@ -2,6 +2,7 @@
   <header class="py-3">
     <NuxtLink
         to="/"
+        aria-current-value="false"
         class="block w-fit rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
     >
       <img

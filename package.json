@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "build": "nuxt build",
+    "sitemap:generate": "node --env-file-if-exists=.env scripts/generate.ts",
+    "test": "node --test tests/*.test.ts",
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",

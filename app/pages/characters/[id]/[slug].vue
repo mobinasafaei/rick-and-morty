@@ -11,11 +11,12 @@
 </template>
 
 <script setup lang="ts">
+import { validId } from '#shared/urls'
 import CharacterDetails from '~/features/characters/CharacterDetails.vue'
 
 definePageMeta({
   validate({ params }) {
-    return typeof params.id === 'string' && /^[1-9]\d*$/.test(params.id) && Number.isSafeInteger(Number(params.id))
+    return validId(params.id)
   },
 })
 

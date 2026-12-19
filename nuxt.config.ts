@@ -1,3 +1,4 @@
+import { productionSiteUrl } from './shared/urls'
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineNuxtConfig({
@@ -9,6 +10,9 @@ export default defineNuxtConfig({
         },
     },
     ssr: true,
+    routeRules: ['deploy-preview', 'branch-deploy'].includes(process.env.CONTEXT ?? '')
+        ? { '/**': { headers: { 'X-Robots-Tag': 'noindex' } } }
+        : {},
     appConfig: { netlifyAvatars: process.env.NETLIFY_AVATARS === "true" },
     compatibilityDate: '2025-07-15',
     devtools: {enabled: true},
@@ -20,7 +24,8 @@ export default defineNuxtConfig({
     },
     runtimeConfig: {
         public: {
-            apiBase: 'https://rickandmortyapi.com/api',
+            siteUrl: process.env.NUXT_PUBLIC_SITE_URL || productionSiteUrl,
+            apiBase: process.env.NUXT_PUBLIC_API_BASE || '',
         },
     },
 })

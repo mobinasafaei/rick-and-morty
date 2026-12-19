@@ -1,5 +1,5 @@
 <template>
-  <form role="search" class="rounded-lg bg-background" @submit.prevent="submitSearch">
+  <form method="get" action="/" role="search" class="rounded-lg bg-background" @submit.prevent="submitSearch">
     <BaseCombobox
       :model-value="inputValue"
       :open="!!query"
@@ -17,7 +17,7 @@
       @update:model-value="updateInputValue"
       @open="scheduleSuggestions(inputValue)"
       @close="resetSuggestions"
-      @select="navigateTo(`/characters/${$event.id}`)"
+      @select="navigateTo(characterPath($event))"
       @load-more="loadMore"
     >
       <template #actions>
@@ -70,6 +70,7 @@
 </template>
 
 <script setup lang="ts">
+import { characterPath } from '#shared/urls'
 import BaseCombobox from '~/core/components/BaseCombobox.vue'
 import BaseButton from '~/core/components/BaseButton.vue'
 import BaseIcon from '~/core/components/BaseIcon.vue'

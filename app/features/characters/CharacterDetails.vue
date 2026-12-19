@@ -16,15 +16,16 @@
           <BaseIcon name="episode" class="text-primary" />
           Episodes
         </h2>
-        <div v-if="details.episodes.length" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4">
-          <DetailCard
-            v-for="episode in details.episodes"
-            :key="episode.id"
-            :title="episode.name"
-            :subtitle="episode.episode.replace('E', ' E')"
-            :caption="episode.air_date"
-          />
-        </div>
+        <ul v-if="details.episodes.length" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4">
+          <li v-for="episode in details.episodes" :key="episode.id">
+            <DetailCard
+              class="h-full"
+              :title="episode.name"
+              :subtitle="episode.episode.replace('E', ' E')"
+              :caption="episode.air_date"
+            />
+          </li>
+        </ul>
         <p v-else-if="details.episodesFailed" role="status">Episode information is unavailable.</p>
         <p v-else>No episode appearances recorded.</p>
       </section>
@@ -34,14 +35,19 @@
           <BaseIcon name="location" class="text-primary" />
           Locations
         </h2>
-        <div v-if="details.location" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4">
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4">
           <DetailCard
+            v-if="details.location"
             :title="details.location.name"
             :subtitle="details.location.type"
             :caption="details.location.dimension"
           />
+          <DetailCard
+            v-else
+            title="Last known location"
+            :subtitle="details.locationName && details.locationName !== 'unknown' ? details.locationName : 'Unknown'"
+          />
         </div>
-        <p v-else>Last known location: {{ details.locationName || 'Unknown' }}</p>
         <p v-if="details.locationFailed" role="status">Residence details are unavailable.</p>
       </section>
       <BaseLoadError
@@ -63,6 +69,8 @@
 </template>
 
 <script setup lang="ts">
+import { useCharacterSeo } from './composables/useCharacterSeo'
+import { detailSeo } from './utils/seo'
 import BaseIcon from '~/core/components/BaseIcon.vue'
 import CharacterDetailsSkeleton from './components/details/CharacterDetailsSkeleton.vue'
 import CharacterHero from './components/details/CharacterHero.vue'
@@ -83,9 +91,9 @@ const { notFound, rateLimit: characterRateLimit, applyResponseHeaders } = useApi
 
 applyResponseHeaders()
 
-useSeoMeta({
-  title: () => notFound.value
-    ? 'Character not found | Rick and Morty'
-    : `${details.value?.character.name ?? 'Character'} | Rick and Morty`,
+useCharacterSeo(site => {
+  if (details.value && !error.value) return detailSeo(site, details.value)
+  if (notFound.value) return { title: 'Character not found', description: 'Check the link or search for another character.' }
+  return { title: 'Character', description: 'Character details are currently unavailable.' }
 })
 </script>

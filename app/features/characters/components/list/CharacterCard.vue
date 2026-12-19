@@ -12,7 +12,7 @@
     />
     <h2 class="mt-1 text-xl leading-6 font-bold sm:max-xl:text-lg/6 xl:mt-0">
       <NuxtLink
-        :to="`/characters/${character.id}`"
+        :to="characterPath(character)"
         class="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-primary"
       >
         {{ character.name }}
@@ -27,6 +27,7 @@
 </template>
 
 <script setup lang="ts">
+import { characterPath } from '#shared/urls'
 import type { CharacterSummary } from '../../character'
 import CharacterPortrait from '../shared/CharacterPortrait.vue'
 import CharacterStatus from '../shared/CharacterStatus.vue'

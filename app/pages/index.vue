@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import Characters from '../features/characters/index.vue'
-useSeoMeta({ title: "Characters | Rick and Morty" })
 </script>
 
 <template>

@@ -1,6 +1,6 @@
 <template>
   <NuxtLink
-    :to="`/characters/${character.id}`"
+    :to="characterPath(character)"
     :prefetch="false"
     class="flex items-center gap-3 px-4 hover:bg-input aria-selected:bg-input"
   >
@@ -25,6 +25,7 @@
 </template>
 
 <script setup lang="ts">
+import { characterPath } from '#shared/urls'
 import type { CharacterSummary } from '../../character'
 import CharacterPortrait from '../shared/CharacterPortrait.vue'
 import CharacterStatus from '../shared/CharacterStatus.vue'

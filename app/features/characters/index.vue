@@ -1,5 +1,6 @@
 <template>
   <main>
+    <h1 class="sr-only">{{ listingTitle(page, urlSearchQuery) }}</h1>
     <div class="pt-3 pb-6 xl:pt-5 2xl:pt-7">
       <CharacterSearch :url-search-query="urlSearchQuery" @search="handleSearch" />
     </div>
@@ -27,20 +28,20 @@
         @clear-search="handleSearch('')"
       />
       <template v-else-if="displayed">
-        <div :class="gridClasses">
-          <CharacterCard
-            v-for="(character, index) in displayed.data.results"
-            :lazy="index >= 4"
-            :priority="index === 0"
-            :key="character.id"
-            :character="character"
-          />
-        </div>
+        <ul :class="gridClasses">
+          <li v-for="(character, index) in displayed.data.results" :key="character.id" class="min-w-0">
+            <CharacterCard
+              :lazy="index >= 4"
+              :priority="index === 0"
+              :character="character"
+            />
+          </li>
+        </ul>
         <BasePagination
           :model-value="displayed.page"
           :total-pages="displayed.data.info.pages"
           class="my-6 max-sm:mx-auto max-sm:w-full max-sm:max-w-[312px] lg:my-10"
-          @update:model-value="page = $event"
+          :page-path="value => listingPath(value, urlSearchQuery)"
         />
       </template>
     </div>
@@ -48,6 +49,9 @@
 </template>
 
 <script setup lang="ts">
+import { listingPath } from '#shared/urls'
+import { useCharacterSeo } from './composables/useCharacterSeo'
+import { listingSeo, listingTitle } from './utils/seo'
 import BasePagination from '~/core/components/BasePagination.vue'
 import { usePagination } from '~/core/composables/usePagination'
 import CharacterCard from './components/list/CharacterCard.vue'
@@ -93,8 +97,22 @@ const displayed = computed(() => {
   if (last.page === page.value || error.value) return last
 })
 
-if (import.meta.server && error.value && !notFound.value) {
-  applyResponseHeaders()
-  useResponseHeader('Cache-Control').value = 'no-store'
+const missingPage = computed(() => page.value > 1 && (notFound.value || characters.value?.results.length === 0))
+
+if (import.meta.server) {
+  if (missingPage.value) setResponseStatus(404)
+  else if (error.value && (!notFound.value || !urlSearchQuery.value)) {
+    if (notFound.value) setResponseStatus(502)
+    else applyResponseHeaders()
+    useResponseHeader('Cache-Control').value = 'no-store'
+  }
 }
+
+useCharacterSeo(site => {
+  if (missingPage.value) return { title: 'Page not found', description: 'This page has no results.' }
+  if (error.value && !(notFound.value && urlSearchQuery.value)) {
+    return { title: 'Characters unavailable', description: 'Unable to load characters.' }
+  }
+  return listingSeo(site, page.value, urlSearchQuery.value, characters.value?.results ?? [])
+})
 </script>

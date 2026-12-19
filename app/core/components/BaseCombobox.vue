@@ -83,6 +83,7 @@ function getOptionProps(item: T, index: number) {
   }
 }
 
+watch(() => props.items[0]?.id, () => { activeIndex.value = -1 })
 watch(() => props.open, () => { activeIndex.value = -1 })
 
 function close() {
