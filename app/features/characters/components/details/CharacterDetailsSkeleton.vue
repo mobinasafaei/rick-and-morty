@@ -1,7 +1,7 @@
 <template>
-  <div role="status">
-    <span class="sr-only">Loading character…</span>
-    <div aria-hidden="true" class="space-y-8 motion-safe:animate-pulse lg:space-y-16">
+  <div :role="backdrop ? undefined : 'status'" :aria-hidden="backdrop">
+    <span v-if="!backdrop" class="sr-only">Loading character…</span>
+    <div aria-hidden="true" class="space-y-8 lg:space-y-16" :class="{ 'motion-safe:animate-pulse': !backdrop }">
       <div class="flex flex-col gap-4 pt-9 pb-8 lg:flex-row lg:items-center lg:gap-12 lg:pt-[68px] lg:pb-16">
         <div class="size-45 shrink-0 rounded-lg bg-image-placeholder lg:size-60" />
         <div class="flex flex-col gap-4">
@@ -26,3 +26,7 @@
     </div>
   </div>
 </template>
+
+<script setup lang="ts">
+defineProps<{ backdrop?: boolean }>()
+</script>
