@@ -38,7 +38,7 @@
       </template>
 
       <template #error>
-        <CharacterLoadError
+        <BaseLoadError
           class="p-3"
           message="Couldn’t load suggestions."
           :rate-limit="rateLimit"
@@ -75,7 +75,7 @@ import BaseButton from '~/core/components/BaseButton.vue'
 import BaseIcon from '~/core/components/BaseIcon.vue'
 import CharacterSuggestionItem from './CharacterSuggestionItem.vue'
 import CharacterSuggestionsEmptyState from './CharacterSuggestionsEmptyState.vue'
-import CharacterLoadError from '../shared/CharacterLoadError.vue'
+import BaseLoadError from '~/core/components/BaseLoadError.vue'
 import CharacterSuggestionsLoading from './CharacterSuggestionsLoading.vue'
 import { useCharacterSuggestions } from '../../composables/useCharacterSuggestions'
 

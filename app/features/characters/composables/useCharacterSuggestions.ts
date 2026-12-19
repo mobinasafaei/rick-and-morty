@@ -1,4 +1,4 @@
-import { getRateLimit } from '../utils/getRateLimit'
+import { useApiError } from '~/core/composables/useApiError'
 import type { CharacterSummary } from '../character'
 import { useCharacters } from './useCharacters'
 
@@ -8,7 +8,7 @@ export function useCharacterSuggestions(suggestionsQuery: Ref<string>) {
   const count = ref<number>()
   const pending = ref(false)
   const error = shallowRef<unknown>()
-  const rateLimit = computed(() => getRateLimit(error.value))
+  const { rateLimit } = useApiError(error)
   let controller: AbortController | undefined
   let page = 1
   let pages = 1
@@ -27,7 +27,7 @@ export function useCharacterSuggestions(suggestionsQuery: Ref<string>) {
       page++
     } catch (cause) {
       if (signal.aborted) return
-      if (page === 1 && (cause as { statusCode?: number }).statusCode === 404) pages = 0
+      if (page === 1 && isNuxtError(cause) && cause.statusCode === 404) pages = 0
       else error.value = cause
     } finally {
       if (!signal.aborted) pending.value = false

@@ -6,7 +6,7 @@
 
     <div ref="results" tabindex="-1" class="py-8 outline-none lg:py-6 xl:py-12 2xl:py-16" aria-live="polite">
       <p v-if="pending" class="sr-only">Loading characters…</p>
-      <CharacterLoadError
+      <BaseLoadError
         v-if="error && !notFound && !pending"
         class="text-center"
         message="Failed to load characters."
@@ -53,9 +53,9 @@ import { usePagination } from '~/core/composables/usePagination'
 import CharacterCard from './components/list/CharacterCard.vue'
 import CharacterCardSkeleton from './components/list/CharacterCardSkeleton.vue'
 import CharacterEmptyState from './components/list/CharacterEmptyState.vue'
-import CharacterLoadError from './components/shared/CharacterLoadError.vue'
+import BaseLoadError from '~/core/components/BaseLoadError.vue'
 import CharacterSearch from './components/search/CharacterSearch.vue'
-import { getRateLimit } from './utils/getRateLimit'
+import { useApiError } from '~/core/composables/useApiError'
 import { useCharacters } from './composables/useCharacters'
 
 const gridClasses = 'grid gap-6 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4 xl:gap-6 2xl:grid-cols-4'
@@ -80,8 +80,7 @@ const { data: characters, pending, error, refresh } = await useAsyncData(
   (_, { signal }) => fetchAllCharacters({ page: page.value, name: urlSearchQuery.value || undefined }, signal),
 )
 
-const notFound = computed(() => error.value?.statusCode === 404)
-const rateLimit = computed(() => getRateLimit(error.value))
+const { notFound, rateLimit, applyResponseHeaders } = useApiError(error)
 
 // Retain the last successful page only while navigating within the same search.
 const previous = shallowRef<{ page: number, name: string, data: NonNullable<typeof characters.value> }>()
@@ -96,8 +95,7 @@ const displayed = computed(() => {
 })
 
 if (import.meta.server && error.value && !notFound.value) {
-  setResponseStatus(error.value.statusCode ?? 500)
+  applyResponseHeaders()
   useResponseHeader('Cache-Control').value = 'no-store'
-  if (rateLimit.value?.retryAt) useResponseHeader('Retry-After').value = new Date(rateLimit.value.retryAt).toUTCString()
 }
 </script>

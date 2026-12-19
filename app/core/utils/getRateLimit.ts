@@ -2,7 +2,6 @@ export interface RateLimit {
   retryAt?: number
 }
 
-// A single manual refresh retries both related resources. Respect the later deadline.
 export function getRateLimit(...errors: unknown[]): RateLimit | undefined {
   let limit: RateLimit | undefined
   for (const error of errors) {

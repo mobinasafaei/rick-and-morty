@@ -1,4 +1,4 @@
-import { getRateLimit } from '../utils/getRateLimit'
+import { getRateLimit } from '~/core/utils/getRateLimit'
 import { useApi } from '~/core/composables/useApi'
 import type { Character, CharacterDetails, CharacterQuery, CharacterSummary, CharactersResponse, Episode, Location } from '../character'
 import { getResourceId } from '../utils/getResourceId'
@@ -73,7 +73,7 @@ export const useCharacters = () => {
             locationName: character.location?.name,
             episodes: episodes.status === 'fulfilled' ? episodes.value : [],
             location: location.status === 'fulfilled' ? location.value : null,
-            rateLimit: getRateLimit(
+            relatedResourcesRateLimit: getRateLimit(
                 episodes.status === 'rejected' ? episodes.reason : undefined,
                 location.status === 'rejected' ? location.reason : undefined,
             ),

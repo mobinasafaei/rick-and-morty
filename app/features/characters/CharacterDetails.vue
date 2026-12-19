@@ -1,24 +1,13 @@
 <template>
   <main class="space-y-8 pb-8 lg:space-y-16 lg:pb-16">
     <CharacterDetailsSkeleton v-if="pending && !details" />
-    <div v-else-if="error || !details" class="relative grid min-h-[calc(100svh-6rem)] place-items-center py-10">
-      <CharacterDetailsSkeleton backdrop class="absolute inset-0 overflow-hidden opacity-50" />
-      <div class="relative w-full max-w-md rounded-2xl bg-background px-5 py-8 text-center shadow-2xl shadow-black/60 ring-1 ring-white/10 sm:p-10">
-        <CharacterNotFound v-if="error?.statusCode === 404" />
-        <CharacterLoadError v-else v-slot="{ remaining }" :rate-limit="rateLimit" class="flex flex-col items-center">
-          <span aria-hidden="true" class="grid size-18 place-items-center rounded-full bg-surface text-4xl font-medium text-primary">!</span>
-          <h1 class="mt-6 text-2xl font-medium lg:text-[32px]">
-            {{ rateLimit ? 'Too many requests' : 'Couldn’t load character' }}
-          </h1>
-          <p class="mt-3 text-white/75">
-            {{ rateLimit ? 'Please wait before trying again.' : 'Check your connection and try again.' }}
-          </p>
-          <BaseButton class="mt-8" :disabled="pending || remaining !== 0" @click="refresh()">
-            {{ remaining ? `Try again in ${remaining}s` : 'Try again' }}
-          </BaseButton>
-        </CharacterLoadError>
-      </div>
-    </div>
+    <CharacterDetailsError
+      v-else-if="error || !details"
+      :not-found="notFound"
+      :rate-limit="characterRateLimit"
+      :pending="pending"
+      @retry="refresh()"
+    />
     <template v-else>
       <CharacterHero :character="details.character" />
 
@@ -55,9 +44,9 @@
         <p v-else>Last known location: {{ details.locationName || 'Unknown' }}</p>
         <p v-if="details.locationFailed" role="status">Residence details are unavailable.</p>
       </section>
-      <CharacterLoadError
-        v-if="details.rateLimit"
-        :rate-limit="details.rateLimit"
+      <BaseLoadError
+        v-if="details.relatedResourcesRateLimit"
+        :rate-limit="details.relatedResourcesRateLimit"
         :pending="pending"
         @retry="refresh()"
       />
@@ -74,14 +63,13 @@
 </template>
 
 <script setup lang="ts">
-import BaseButton from '~/core/components/BaseButton.vue'
 import BaseIcon from '~/core/components/BaseIcon.vue'
 import CharacterDetailsSkeleton from './components/details/CharacterDetailsSkeleton.vue'
 import CharacterHero from './components/details/CharacterHero.vue'
 import DetailCard from './components/details/DetailCard.vue'
-import CharacterNotFound from './components/details/CharacterNotFound.vue'
-import CharacterLoadError from './components/shared/CharacterLoadError.vue'
-import { getRateLimit } from './utils/getRateLimit'
+import CharacterDetailsError from './components/details/CharacterDetailsError.vue'
+import BaseLoadError from '~/core/components/BaseLoadError.vue'
+import { useApiError } from '~/core/composables/useApiError'
 import { useCharacters } from './composables/useCharacters'
 
 const props = defineProps<{ id: number }>()
@@ -91,15 +79,12 @@ const { data: details, pending, error, refresh } = await useLazyAsyncData(
   (_, { signal }) => fetchCharacterDetails(props.id, signal),
 )
 
-const rateLimit = computed(() => getRateLimit(error.value))
+const { notFound, rateLimit: characterRateLimit, applyResponseHeaders } = useApiError(error)
 
-if (import.meta.server && error.value) {
-  setResponseStatus(error.value.statusCode ?? 500)
-  if (rateLimit.value?.retryAt) useResponseHeader('Retry-After').value = new Date(rateLimit.value.retryAt).toUTCString()
-}
+applyResponseHeaders()
 
 useSeoMeta({
-  title: () => error.value?.statusCode === 404
+  title: () => notFound.value
     ? 'Character not found | Rick and Morty'
     : `${details.value?.character.name ?? 'Character'} | Rick and Morty`,
 })

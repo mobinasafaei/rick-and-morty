@@ -1,4 +1,4 @@
-import type { RateLimit } from './utils/getRateLimit'
+import type { RateLimit } from '~/core/utils/getRateLimit'
 
 export interface ResourceReference {
     name: string
@@ -51,7 +51,7 @@ export interface CharacterDetails {
     locationName?: string
     episodes: Pick<Episode, 'id' | 'name' | 'episode' | 'air_date'>[]
     location: Pick<Location, 'name' | 'type' | 'dimension'> | null
-    rateLimit?: RateLimit
+    relatedResourcesRateLimit?: RateLimit
     episodesFailed: boolean
     locationFailed: boolean
 }
