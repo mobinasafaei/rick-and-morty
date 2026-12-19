@@ -39,7 +39,7 @@
         <BasePagination
           :model-value="displayed.page"
           :total-pages="displayed.data.info.pages"
-          class="mt-6 lg:mt-10"
+          class="mt-6 max-sm:mx-auto max-sm:w-full max-sm:max-w-[312px] lg:mt-10"
           @update:model-value="page = $event"
         />
       </template>

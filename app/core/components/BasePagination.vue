@@ -2,7 +2,7 @@
   <nav
     v-if="totalPages > 1"
     aria-label="Pagination"
-    class="flex items-center justify-center gap-0 min-[400px]:gap-1 min-[448px]:gap-2 text-base font-medium text-pagination"
+    class="flex items-center justify-between sm:justify-center sm:gap-2 text-base font-medium text-pagination"
   >
     <button
       type="button"
