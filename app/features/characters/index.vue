@@ -61,7 +61,7 @@ import { useCharacters } from './composables/useCharacters'
 const gridClasses = 'grid gap-6 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4 xl:gap-6 2xl:grid-cols-4'
 
 const route = useRoute()
-const { fetchAllCharacters } = useCharacters()
+const { fetchCharacters } = useCharacters()
 
 const urlSearchQuery = computed(() => typeof route.query.name === 'string' ? route.query.name.trim() : '')
 
@@ -77,7 +77,7 @@ function handleSearch(value: string) {
 
 const { data: characters, pending, error, refresh } = await useAsyncData(
   () => `characters:${page.value}:${urlSearchQuery.value}`,
-  (_, { signal }) => fetchAllCharacters({ page: page.value, name: urlSearchQuery.value || undefined }, signal),
+  (_, { signal }) => fetchCharacters({ page: page.value, name: urlSearchQuery.value || undefined }, signal),
 )
 
 const { notFound, rateLimit, applyResponseHeaders } = useApiError(error)

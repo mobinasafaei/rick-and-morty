@@ -2,7 +2,7 @@
   <form role="search" class="rounded-lg bg-background" @submit.prevent="submitSearch">
     <BaseCombobox
       :model-value="inputValue"
-      :open="!!suggestionsQuery"
+      :open="!!query"
       :items="items"
       :count="count"
       :pending="pending"
@@ -83,8 +83,8 @@ const props = defineProps<{ urlSearchQuery: string }>()
 const emit = defineEmits<{ search: [value: string] }>()
 
 const inputValue = ref(props.urlSearchQuery)
-const suggestionsQuery = ref('')
-const { items, count, pending, error, rateLimit, loadMore } = useCharacterSuggestions(suggestionsQuery)
+const query = ref('')
+const { items, count, pending, error, rateLimit, loadMore } = useCharacterSuggestions(query)
 const suggestions = useTemplateRef<InstanceType<typeof CharacterSuggestionItem>[]>('suggestions')
 const failedSuggestions = computed(() => suggestions.value?.filter(item => item.canRetry) ?? [])
 
@@ -96,7 +96,7 @@ let timer: ReturnType<typeof setTimeout> | undefined
 
 function resetSuggestions() {
   clearTimeout(timer)
-  suggestionsQuery.value = ''
+  query.value = ''
 }
 
 onBeforeUnmount(() => clearTimeout(timer))
@@ -110,7 +110,7 @@ function scheduleSuggestions(value: string) {
   resetSuggestions()
   const trimmedInput = value.trim()
   if (trimmedInput.length >= 2) {
-    timer = setTimeout(() => { suggestionsQuery.value = trimmedInput }, 400)
+    timer = setTimeout(() => { query.value = trimmedInput }, 400)
   }
 }
 

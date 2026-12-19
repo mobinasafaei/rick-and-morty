@@ -1,55 +1,90 @@
 import { useApiError } from '~/core/composables/useApiError'
-import type { CharacterSummary } from '../character'
 import { useCharacters } from './useCharacters'
 
-export function useCharacterSuggestions(suggestionsQuery: Ref<string>) {
-  const { fetchAllCharacters } = useCharacters()
+import type { CharacterSummary } from '../character'
+
+export function useCharacterSuggestions(query: Readonly<Ref<string>>) {
+  const { fetchCharacters } = useCharacters()
+
   const items = shallowRef<CharacterSummary[]>([])
   const count = ref<number>()
   const pending = ref(false)
   const error = shallowRef<unknown>()
+
   const { rateLimit } = useApiError(error)
+
   let controller: AbortController | undefined
-  let page = 1
-  let pages = 1
+  let nextPage = 1
+  let totalPages = 1
+
+  function reset() {
+    items.value = []
+    count.value = undefined
+    error.value = undefined
+    pending.value = false
+
+    nextPage = 1
+    totalPages = 1
+  }
+
+  function handleError(cause: unknown) {
+    if (nextPage === 1 && isNuxtError(cause) && cause.statusCode === 404) {
+      totalPages = 0
+      return
+    }
+
+    error.value = cause
+  }
 
   async function loadMore() {
-    if (!controller || pending.value || page > pages) return
+    if (!controller || pending.value || nextPage > totalPages) return
+
+    const { signal } = controller
+
     pending.value = true
     error.value = undefined
-    const { signal } = controller
+
     try {
-      const { results, info } = await fetchAllCharacters({ name: suggestionsQuery.value, page }, signal)
+      const { results, info } = await fetchCharacters(
+        { name: query.value, page: nextPage },
+        signal,
+      )
+
       if (signal.aborted) return
-      items.value = items.value.concat(results)
+
+      items.value = [...items.value, ...results]
       count.value = info.count
-      pages = results.length ? info.pages : 0
-      page++
+
+      totalPages = results.length ? info.pages : 0
+      nextPage++
     } catch (cause) {
-      if (signal.aborted) return
-      if (page === 1 && isNuxtError(cause) && cause.statusCode === 404) pages = 0
-      else error.value = cause
+      if (!signal.aborted) handleError(cause)
     } finally {
       if (!signal.aborted) pending.value = false
     }
   }
 
-  watch(suggestionsQuery, (query, _, onCleanup) => {
-    items.value = []
-    count.value = undefined
-    error.value = undefined
-    pending.value = false
-    page = 1
-    pages = 1
-    if (!query) return
+  watch(query, (name, _, onCleanup) => {
+    reset()
+
+    if (!name) return
 
     controller = new AbortController()
+
     onCleanup(() => {
       controller?.abort()
       controller = undefined
     })
+
     void loadMore()
   }, { immediate: true })
 
-  return { items, count, pending, error, rateLimit, loadMore }
+  return {
+    items,
+    count,
+    pending,
+    error,
+    rateLimit,
+    loadMore,
+  }
 }
