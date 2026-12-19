@@ -21,9 +21,9 @@
 </template>
 
 <script setup lang="ts">
-import type { CharacterSummary } from '../character'
-import CharacterPortrait from './CharacterPortrait.vue'
-import CharacterStatus from './CharacterStatus.vue'
+import type { CharacterSummary } from '../../character'
+import CharacterPortrait from '../shared/CharacterPortrait.vue'
+import CharacterStatus from '../shared/CharacterStatus.vue'
 
 defineProps<{ character: CharacterSummary }>()
 </script>

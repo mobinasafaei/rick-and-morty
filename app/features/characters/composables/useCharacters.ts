@@ -1,3 +1,4 @@
+import { getRateLimit } from '../utils/getRateLimit'
 import { useApi } from '~/core/composables/useApi'
 import type { Character, CharacterDetails, CharacterQuery, CharacterSummary, CharactersResponse, Episode, Location } from '../character'
 import { getResourceId } from '../utils/getResourceId'
@@ -18,9 +19,11 @@ function toSummary({ id, name, image, status, species }: Character): CharacterSu
 
 export const useCharacters = () => {
     const get = useApi()
+    const getCharacter = import.meta.client ? useApi('/api') : get
 
     async function fetchAllCharacters(query: CharacterQuery, signal: AbortSignal) {
-        const data = await get<CharactersResponse>('/character', signal, { ...query })
+        const request = query.name ? getCharacter : get
+        const data = await request<CharactersResponse>('/character', signal, { ...query })
         if (!Array.isArray(data?.results) || !data.results.every(validCharacter)
             || !Number.isSafeInteger(data.info?.pages) || data.info.pages < (data.results.length ? 1 : 0)) {
             invalidResponse()
@@ -57,7 +60,7 @@ export const useCharacters = () => {
     }
 
     async function fetchCharacterDetails(id: number, signal: AbortSignal): Promise<CharacterDetails> {
-        const character = await get<Character>(`/character/${id}`, signal)
+        const character = await getCharacter<Character>(`/character/${id}`, signal)
         if (!validCharacter(character) || character.id !== id) invalidResponse()
 
         const [episodes, location] = await Promise.allSettled([
@@ -70,6 +73,10 @@ export const useCharacters = () => {
             locationName: character.location?.name,
             episodes: episodes.status === 'fulfilled' ? episodes.value : [],
             location: location.status === 'fulfilled' ? location.value : null,
+            rateLimit: getRateLimit(
+                episodes.status === 'rejected' ? episodes.reason : undefined,
+                location.status === 'rejected' ? location.reason : undefined,
+            ),
             episodesFailed: episodes.status === 'rejected',
             locationFailed: location.status === 'rejected',
         }

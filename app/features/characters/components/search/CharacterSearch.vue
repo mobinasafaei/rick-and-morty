@@ -6,7 +6,7 @@
       :items="items"
       :count="count"
       :pending="pending"
-      :failed="failed"
+      :failed="!!error"
       :row-height="72"
       list-label="Character suggestions"
       type="search"
@@ -38,7 +38,12 @@
       </template>
 
       <template #error>
-        <CharacterSuggestionsLoadError @retry="loadMore" />
+        <CharacterLoadError
+          class="p-3"
+          message="Couldn’t load suggestions."
+          :rate-limit="rateLimit"
+          @retry="loadMore"
+        />
       </template>
       <template #loading>
         <CharacterSuggestionsLoading :has-items="items.length > 0" />
@@ -70,16 +75,16 @@ import BaseButton from '~/core/components/BaseButton.vue'
 import BaseIcon from '~/core/components/BaseIcon.vue'
 import CharacterSuggestionItem from './CharacterSuggestionItem.vue'
 import CharacterSuggestionsEmptyState from './CharacterSuggestionsEmptyState.vue'
-import CharacterSuggestionsLoadError from './CharacterSuggestionsLoadError.vue'
+import CharacterLoadError from '../shared/CharacterLoadError.vue'
 import CharacterSuggestionsLoading from './CharacterSuggestionsLoading.vue'
-import { useCharacterSuggestions } from '../composables/useCharacterSuggestions'
+import { useCharacterSuggestions } from '../../composables/useCharacterSuggestions'
 
 const props = defineProps<{ urlSearchQuery: string }>()
 const emit = defineEmits<{ search: [value: string] }>()
 
 const inputValue = ref(props.urlSearchQuery)
 const suggestionsQuery = ref('')
-const { items, count, pending, failed, loadMore } = useCharacterSuggestions(suggestionsQuery)
+const { items, count, pending, error, rateLimit, loadMore } = useCharacterSuggestions(suggestionsQuery)
 const suggestions = useTemplateRef<InstanceType<typeof CharacterSuggestionItem>[]>('suggestions')
 const failedSuggestions = computed(() => suggestions.value?.filter(item => item.canRetry) ?? [])
 

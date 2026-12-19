@@ -2,10 +2,12 @@
   <main class="space-y-8 pb-8 lg:space-y-16 lg:pb-16">
     <CharacterDetailsSkeleton v-if="pending && !details" />
     <CharacterNotFound v-else-if="error?.statusCode === 404" />
-    <div v-else-if="error || !details" role="alert">
-      <p>Failed to load this character.</p>
-      <button class="text-primary underline" @click="refresh()">Try again</button>
-    </div>
+    <CharacterLoadError
+      v-else-if="error || !details"
+      message="Failed to load this character."
+      :rate-limit="rateLimit"
+      @retry="refresh()"
+    />
     <template v-else>
       <CharacterHero :character="details.character" />
 
@@ -42,8 +44,14 @@
         <p v-else>Last known location: {{ details.locationName || 'Unknown' }}</p>
         <p v-if="details.locationFailed" role="status">Residence details are unavailable.</p>
       </section>
+      <CharacterLoadError
+        v-if="details.rateLimit"
+        :rate-limit="details.rateLimit"
+        :pending="pending"
+        @retry="refresh()"
+      />
       <button
-        v-if="details.episodesFailed || details.locationFailed"
+        v-else-if="details.episodesFailed || details.locationFailed"
         class="text-primary underline"
         :disabled="pending"
         @click="refresh()"
@@ -56,10 +64,12 @@
 
 <script setup lang="ts">
 import BaseIcon from '~/core/components/BaseIcon.vue'
-import CharacterDetailsSkeleton from './components/CharacterDetailsSkeleton.vue'
-import CharacterHero from './components/CharacterHero.vue'
-import DetailCard from './components/DetailCard.vue'
-import CharacterNotFound from './components/CharacterNotFound.vue'
+import CharacterDetailsSkeleton from './components/details/CharacterDetailsSkeleton.vue'
+import CharacterHero from './components/details/CharacterHero.vue'
+import DetailCard from './components/details/DetailCard.vue'
+import CharacterNotFound from './components/details/CharacterNotFound.vue'
+import CharacterLoadError from './components/shared/CharacterLoadError.vue'
+import { getRateLimit } from './utils/getRateLimit'
 import { useCharacters } from './composables/useCharacters'
 
 const props = defineProps<{ id: number }>()
@@ -69,8 +79,11 @@ const { data: details, pending, error, refresh } = await useLazyAsyncData(
   (_, { signal }) => fetchCharacterDetails(props.id, signal),
 )
 
+const rateLimit = computed(() => getRateLimit(error.value))
+
 if (import.meta.server && error.value) {
   setResponseStatus(error.value.statusCode ?? 500)
+  if (rateLimit.value?.retryAt) useResponseHeader('Retry-After').value = new Date(rateLimit.value.retryAt).toUTCString()
 }
 
 useSeoMeta({

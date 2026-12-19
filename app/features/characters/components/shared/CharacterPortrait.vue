@@ -13,6 +13,8 @@
       :loading="lazy ? 'lazy' : 'eager'"
       :fetchpriority="priority && !lazy ? 'high' : undefined"
       :decoding="lazy ? 'async' : undefined"
+      width="300"
+      height="300"
       alt=""
       class="relative size-full object-cover"
       @load="status = 'loaded'"

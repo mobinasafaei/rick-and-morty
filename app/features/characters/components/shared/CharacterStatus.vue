@@ -10,7 +10,7 @@
 </template>
 
 <script setup lang="ts">
-import type { CharacterStatus } from '../character'
+import type { CharacterStatus } from '../../character'
 
 defineProps<{ status: CharacterStatus, species?: string }>()
 

@@ -7,9 +7,9 @@
     <CharacterPortrait
       ref="portrait"
       thumbnail
+      lazy
       :src="character.image"
       :name="character.name"
-      lazy
       class="size-12 shrink-0 bg-image-placeholder"
     />
     <div class="min-w-0 flex-1">
@@ -25,9 +25,9 @@
 </template>
 
 <script setup lang="ts">
-import type { CharacterSummary } from '../character'
-import CharacterPortrait from './CharacterPortrait.vue'
-import CharacterStatus from './CharacterStatus.vue'
+import type { CharacterSummary } from '../../character'
+import CharacterPortrait from '../shared/CharacterPortrait.vue'
+import CharacterStatus from '../shared/CharacterStatus.vue'
 
 defineProps<{ character: CharacterSummary }>()
 const portrait = useTemplateRef<InstanceType<typeof CharacterPortrait>>('portrait')
