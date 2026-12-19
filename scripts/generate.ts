@@ -1,6 +1,6 @@
 import { mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { setTimeout as wait } from 'node:timers/promises'
-import { productionSiteUrl, siteOrigin } from '../shared/urls.ts'
+import { productionSiteUrl, siteOrigin } from '../app/core/utils/urls.ts'
 import { collectUrls, sitemapXml } from './sitemap.ts'
 
 const site = siteOrigin(process.env.NUXT_PUBLIC_SITE_URL ?? productionSiteUrl)

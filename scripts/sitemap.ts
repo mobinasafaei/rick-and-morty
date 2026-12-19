@@ -1,4 +1,4 @@
-import { characterPath, listingPath, type CharacterIdentity } from '../shared/urls.ts'
+import { characterPath, listingPath, type CharacterIdentity } from '../app/core/utils/urls.ts'
 
 interface Listing {
     info: { count: number, pages: number }

@@ -11,7 +11,7 @@
 </template>
 
 <script setup lang="ts">
-import { validId } from '#shared/urls'
+import { validId } from '~/core/utils/urls'
 import CharacterDetails from '~/features/characters/CharacterDetails.vue'
 
 definePageMeta({

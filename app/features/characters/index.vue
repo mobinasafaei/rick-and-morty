@@ -49,7 +49,7 @@
 </template>
 
 <script setup lang="ts">
-import { listingPath } from '#shared/urls'
+import { listingPath } from '~/core/utils/urls'
 import { useCharacterSeo } from './composables/useCharacterSeo'
 import { listingSeo, listingTitle } from './utils/seo'
 import BasePagination from '~/core/components/BasePagination.vue'

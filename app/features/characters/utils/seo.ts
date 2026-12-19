@@ -1,4 +1,4 @@
-import { characterPath, listingCanonical } from '#shared/urls'
+import { characterPath, listingCanonical } from '~/core/utils/urls'
 import type { CharacterDetails, CharacterSummary } from '../character'
 
 export const siteName = 'Rick and Morty Characters'

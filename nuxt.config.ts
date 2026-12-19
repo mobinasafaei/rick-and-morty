@@ -1,4 +1,4 @@
-import { productionSiteUrl } from './shared/urls'
+import { productionSiteUrl } from './app/core/utils/urls'
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineNuxtConfig({

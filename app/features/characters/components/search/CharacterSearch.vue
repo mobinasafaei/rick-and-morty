@@ -70,7 +70,7 @@
 </template>
 
 <script setup lang="ts">
-import { characterPath } from '#shared/urls'
+import { characterPath } from '~/core/utils/urls'
 import BaseCombobox from '~/core/components/BaseCombobox.vue'
 import BaseButton from '~/core/components/BaseButton.vue'
 import BaseIcon from '~/core/components/BaseIcon.vue'

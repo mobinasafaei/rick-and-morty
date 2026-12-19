@@ -27,7 +27,7 @@
 </template>
 
 <script setup lang="ts">
-import { characterPath } from '#shared/urls'
+import { characterPath } from '~/core/utils/urls'
 import type { CharacterSummary } from '../../character'
 import CharacterPortrait from '../shared/CharacterPortrait.vue'
 import CharacterStatus from '../shared/CharacterStatus.vue'

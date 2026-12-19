@@ -1,4 +1,4 @@
-import { siteOrigin } from '#shared/urls'
+import { siteOrigin } from '~/core/utils/urls'
 import { pageTitle, type PageSeo } from '../utils/seo'
 
 export function useCharacterSeo(resolve: (site: string) => PageSeo) {
