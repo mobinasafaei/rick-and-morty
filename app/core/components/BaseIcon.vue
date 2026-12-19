@@ -8,7 +8,7 @@
 
 <script setup lang="ts">
 import { computed, type CSSProperties } from 'vue'
-import { icons, type IconName } from '~/core/icons'
+import { icons, type IconName } from '~/core/constants/icons'
 
 const { name, size = 24 } = defineProps<{
   name: IconName
